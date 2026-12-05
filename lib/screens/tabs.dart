@@ -1,6 +1,4 @@
 // Isi keempat tab: Beranda, Belajar, Arena, Dosen.
-import 'dart:async';
-
 import 'package:material_ui/material_ui.dart';
 
 import '../glass.dart';
@@ -10,6 +8,7 @@ import '../menu_store.dart';
 import '../session.dart';
 import '../theme.dart';
 import 'dosen_pages.dart';
+import 'hero_promo.dart';
 import 'menu_page.dart';
 import 'search_page.dart';
 
@@ -312,97 +311,21 @@ class _SpecialBanner extends StatefulWidget {
 }
 
 class _SpecialBannerState extends State<_SpecialBanner> {
-  final _pc = PageController(viewportFraction: 1);
-  Timer? _t;
-  int _page = 0;
-
-  // Banner diambil dari bagian "banner" di menu.json; warna gradasi mengikuti warna menu.
-  List<(String, String, List<Color>, M)> get _banners => [
-        for (final m in widget.menus.banner) (m.title, m.sub, [Color.lerp(m.color, kNavy, 0.55)!, m.color], m),
-      ];
-
-  @override
-  void initState() {
-    super.initState();
-    _t = Timer.periodic(const Duration(seconds: 5), (_) {
-      if (!_pc.hasClients) return;
-      final n = widget.menus.banner.length;
-      if (n < 2) return;
-      final next = (_page + 1) % n;
-      _pc.animateToPage(next, duration: const Duration(milliseconds: 600), curve: Curves.easeInOutCubic);
-    });
-  }
-
-  @override
-  void dispose() {
-    _t?.cancel();
-    _pc.dispose();
-    super.dispose();
-  }
-
+  // Banner diambil dari bagian "banner" di menu.json; ilustrasi & warna mengikuti tiap menu.
   @override
   Widget build(BuildContext context) {
-    final banners = _banners;
     return Glass(
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
+      padding: const EdgeInsets.fromLTRB(14, 16, 14, 12),
       child: Column(children: [
-        _section('Spesial Untuk Anda'),
+        Padding(padding: const EdgeInsets.symmetric(horizontal: 2), child: _section('Spesial Untuk Anda')),
         SizedBox(
-          height: 120,
-          child: PageView.builder(
-            controller: _pc,
-            itemCount: banners.length,
-            onPageChanged: (p) => setState(() => _page = p),
-            itemBuilder: (c, i) {
-              final b = banners[i];
-              return Pressable(
-                onTap: () => openMenu(context, b.$4),
-                child: Container(
-                  margin: const EdgeInsets.symmetric(horizontal: 2),
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(20),
-                    gradient: LinearGradient(colors: b.$3, begin: Alignment.topLeft, end: Alignment.bottomRight),
-                  ),
-                  child: Stack(children: [
-                    Positioned(
-                      right: -10,
-                      bottom: -16,
-                      child: Icon(b.$4.icon, size: 110, color: Colors.white.withValues(alpha: 0.16)),
-                    ),
-                    Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text(b.$1,
-                          style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 16.5)),
-                      const SizedBox(height: 2),
-                      Text(b.$2, style: TextStyle(color: Colors.white.withValues(alpha: 0.9))),
-                      const Spacer(),
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
-                        decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(20)),
-                        child: Text('Buka sekarang →',
-                            style: TextStyle(color: b.$3.first, fontWeight: FontWeight.w800, fontSize: 12)),
-                      ),
-                    ]),
-                  ]),
-                ),
-              );
-            },
+          height: 190,
+          child: HeroCarousel(
+            slides: widget.menus.banner,
+            kickers: const ['Kelas Live', 'Pesan Kak Sony', 'Panggung Juara', 'Arena Game'],
+            onTap: (m) => openMenu(context, m),
           ),
         ),
-        const SizedBox(height: 10),
-        Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-          for (var i = 0; i < banners.length; i++)
-            AnimatedContainer(
-              duration: const Duration(milliseconds: 300),
-              margin: const EdgeInsets.symmetric(horizontal: 3),
-              width: _page == i ? 20 : 7,
-              height: 7,
-              decoration: BoxDecoration(
-                color: _page == i ? kBlue : kNavy.withValues(alpha: 0.2),
-                borderRadius: BorderRadius.circular(9),
-              ),
-            ),
-        ]),
       ]),
     );
   }

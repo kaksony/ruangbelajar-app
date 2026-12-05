@@ -194,6 +194,23 @@ void main() {
     }
   });
 
+  for (final size in const [Size(360, 780), Size(780, 360), Size(1280, 800)]) {
+    testWidgets('layar pembuka rapi di ${size.width.toInt()}x${size.height.toInt()}', (tester) async {
+      SharedPreferences.setMockInitialValues({});
+      UpdateController.instance =
+          UpdateController(fetch: () async => null, version: () async => '1.0.1', sideload: () async => false);
+      await Session.instance.load();
+      tester.view.physicalSize = size;
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(const RuangBelajarApp());
+      await tester.pump(const Duration(seconds: 2));
+      expect(find.byKey(const Key('login-button')), findsOneWidget);
+      expect(find.text('Selamat datang'), findsOneWidget);
+      await tester.pumpWidget(const SizedBox());
+    });
+  }
+
   // Responsif: HP tegak, HP miring, tablet, huruf besar — tanpa garis kuning-hitam (overflow).
   for (final (size, scale) in const [
     (Size(360, 780), 1.0),

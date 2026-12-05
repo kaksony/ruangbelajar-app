@@ -1,4 +1,5 @@
 // Halaman "menu di dalam menu": menampilkan isi sebuah menu, lalu isinya lagi, dan seterusnya.
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:material_ui/material_ui.dart';
 
 import '../glass.dart';
@@ -23,6 +24,12 @@ void openMenu(BuildContext context, M m) {
   } else if (m.route != null) {
     page = dosenRoute(m.route!);
   } else if (m.url != null) {
+    // Pratinjau di browser (Flutter Web) tidak punya WebView → buka di tab baru. Di HP tetap di dalam aplikasi.
+    if (kIsWeb) {
+      MenuStore.instance.markOpened(m);
+      launchExternal(Uri.parse(m.url!));
+      return;
+    }
     page = WebPage(title: m.title, url: m.url!);
   } else {
     return;

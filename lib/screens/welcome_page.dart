@@ -1,4 +1,4 @@
-// Layar pembuka: logo, kata mutiara bergulir, akses cepat tanpa login, dan tombol Login besar.
+// Layar pembuka: logo, ilustrasi promo bergeser, kata mutiara, akses cepat tanpa login, dan tombol Login besar.
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
@@ -11,7 +11,15 @@ import '../theme.dart';
 import '../update_ui.dart';
 import 'home_shell.dart';
 import 'login_page.dart';
+import 'hero_promo.dart';
 import 'menu_page.dart';
+
+/// Slide pertama layar pembuka (ketuk = login).
+const _intro = M('Belajar jadi lebih seru di satu aplikasi',
+    sub: 'Presensi, materi, tugas, ujian, nilai live & arena game — semua menu web Kak Sony ada di sini.',
+    icon: Icons.school_rounded,
+    color: kBlue,
+    route: 'profil');
 
 class WelcomePage extends StatefulWidget {
   const WelcomePage({super.key});
@@ -50,34 +58,61 @@ class _WelcomePageState extends State<WelcomePage> {
         child: Stack(children: [
           SafeArea(
             child: Column(children: [
-              Align(
-                alignment: Alignment.topRight,
-                child: Padding(
-                  padding: const EdgeInsets.only(right: 6, top: 4),
-                  child: SettingsButton(color: kNavy.withValues(alpha: 0.85)),
-                ),
-              ),
-              const Spacer(),
-              FadeSlideIn(
-                child: Column(children: [
-                  Glass(
-                    radius: 34,
-                    padding: const EdgeInsets.all(18),
-                    child: const Icon(Icons.school_rounded, size: 58, color: kNavy),
+              // Kepala: logo + nama aplikasi (kiri), Pengaturan (kanan).
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 6, 4, 0),
+                child: Row(children: [
+                  Container(
+                    width: 46,
+                    height: 46,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: Colors.white,
+                      boxShadow: [BoxShadow(color: kNavy.withValues(alpha: 0.25), blurRadius: 12, offset: const Offset(0, 5))],
+                    ),
+                    child: const Icon(Icons.school_rounded, color: kBlue, size: 26),
                   ),
-                  const SizedBox(height: 16),
-                  const Text('Ruang Belajar',
-                      style: TextStyle(fontSize: 38, fontWeight: FontWeight.w900, color: Colors.white, letterSpacing: -0.5,
-                          shadows: [Shadow(color: Color(0x552F6BFF), blurRadius: 18, offset: Offset(0, 4))])),
-                  const Text('by Kak Sony · ITB Tuban',
-                      style: TextStyle(color: Colors.white, fontWeight: FontWeight.w600, fontSize: 14)),
+                  const SizedBox(width: 10),
+                  const Expanded(
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Text('Ruang Belajar',
+                          style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900, color: Colors.white, height: 1.1,
+                              shadows: [Shadow(color: Color(0x552F6BFF), blurRadius: 12, offset: Offset(0, 3))])),
+                      Text('by Kak Sony · ITB Tuban',
+                          style: TextStyle(color: Colors.white, fontWeight: FontWeight.w600, fontSize: 12.5)),
+                    ]),
+                  ),
+                  SettingsButton(color: Colors.white),
                 ]),
               ),
-              const SizedBox(height: 28),
+              const SizedBox(height: 12),
+              // Ilustrasi promo besar yang bergeser otomatis (isi dari menu.json bagian "banner").
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 14),
+                  child: FadeSlideIn(
+                    child: Center(
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 620),
+                        child: ListenableBuilder(
+                          listenable: MenuStore.instance,
+                          builder: (context, _) => HeroCarousel(
+                            big: true,
+                            slides: [_intro, ...MenuStore.instance.banner],
+                            kickers: const ['Selamat datang', 'Kelas Live', 'Pesan Kak Sony', 'Panggung Juara', 'Arena Game'],
+                            onTap: (m) => identical(m, _intro) ? _login() : openMenu(context, m),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 10),
               FadeSlideIn(
                 delay: const Duration(milliseconds: 120),
                 child: SizedBox(
-                  height: 44,
+                  height: 40,
                   child: AnimatedSwitcher(
                     duration: const Duration(milliseconds: 500),
                     transitionBuilder: (c, a) => FadeTransition(
@@ -96,10 +131,7 @@ class _WelcomePageState extends State<WelcomePage> {
                   ),
                 ),
               ),
-              const SizedBox(height: 10),
-              const Text('Selamat datang di Media Ruang Belajar',
-                  style: TextStyle(color: kNavy, fontWeight: FontWeight.w600)),
-              const Spacer(flex: 2),
+              const SizedBox(height: 12),
               FadeSlideIn(
                 delay: const Duration(milliseconds: 220),
                 child: Padding(
