@@ -38,4 +38,6 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  assets:
+    - shorebird.yaml
   # shorebird.yaml ditambahkan ke sini otomatis oleh `shorebird init`.
