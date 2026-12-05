@@ -5,21 +5,13 @@ import 'package:material_ui/material_ui.dart';
 
 import '../glass.dart';
 import '../menu_data.dart';
+import '../menu_store.dart';
 import '../session.dart';
 import '../theme.dart';
 import '../update_ui.dart';
 import 'home_shell.dart';
 import 'login_page.dart';
 import 'menu_page.dart';
-
-/// Akses cepat sebelum login (tidak butuh data mahasiswa).
-const _quick = <M>[
-  M('Ujian', icon: Icons.edit_note_rounded, color: kPurple, url: '$kUjian/login.php'),
-  M('Nilai Live', icon: Icons.leaderboard_rounded, color: kGold, url: '$kUjian/live_score.php'),
-  M('Bahan Ajar', icon: Icons.menu_book_rounded, color: kBlue, url: '$kWeb/rangkuman/bahan_ajar.php'),
-  M('Arena', icon: Icons.sports_esports_rounded, color: kCoral, url: '$kWeb/arena/arena/index.html'),
-  M('Kelas Live', icon: Icons.videocam_rounded, color: kMint, url: '$kWeb/sonymeet'),
-];
 
 class WelcomePage extends StatefulWidget {
   const WelcomePage({super.key});
@@ -116,8 +108,10 @@ class _WelcomePageState extends State<WelcomePage> {
                     blur: true,
                     radius: 30,
                     padding: const EdgeInsets.fromLTRB(6, 14, 6, 10),
-                    child: Row(children: [
-                      for (final q in _quick)
+                    child: ListenableBuilder(
+                      listenable: MenuStore.instance, // akses cepat mengikuti menu.json (bagian "akses")
+                      builder: (context, _) => Row(children: [
+                      for (final q in MenuStore.instance.akses.take(6))
                         Expanded(
                           child: Pressable(
                             onTap: () => openMenu(context, q),
@@ -126,11 +120,14 @@ class _WelcomePageState extends State<WelcomePage> {
                               const SizedBox(height: 6),
                               Text(q.title,
                                   textAlign: TextAlign.center,
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
                                   style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: kNavy)),
                             ]),
                           ),
                         ),
                     ]),
+                    ),
                   ),
                 ),
               ),

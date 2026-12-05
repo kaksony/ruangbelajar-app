@@ -11,6 +11,7 @@ import '../session.dart';
 import '../theme.dart';
 import 'dosen_pages.dart';
 import 'menu_page.dart';
+import 'search_page.dart';
 
 String _greeting(DateTime now) {
   final h = now.hour;
@@ -56,6 +57,12 @@ class BerandaTab extends StatelessWidget {
           child: Text('${_greeting(DateTime.now())}, ${s?.firstName ?? 'Mahasiswa'}! Siap belajar hari ini?',
               style: const TextStyle(color: kNavy, fontWeight: FontWeight.w700)),
         )),
+        step(const _SearchBar()),
+        const SizedBox(height: 16),
+        if (mn.recent.isNotEmpty) ...[
+          step(_IconGrid(title: 'Terakhir Dibuka', items: mn.recent.take(5).toList())),
+          const SizedBox(height: 16),
+        ],
         if (s?.isDosen ?? false) ...[
           step(_WideCard(m: mn.areaDosen, onTap: () => openMenu(context, mn.areaDosen))),
           const SizedBox(height: 16),
@@ -115,7 +122,7 @@ class _KuliahCardState extends State<_KuliahCard> {
           const Expanded(
             child: Text('Ruang Kuliah', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: kNavy)),
           ),
-          Text('TA 2026/2027', style: TextStyle(color: kBlue.withValues(alpha: 0.9), fontWeight: FontWeight.w800)),
+          Text(widget.menus.tahunAjar, style: TextStyle(color: kBlue.withValues(alpha: 0.9), fontWeight: FontWeight.w800)),
         ]),
         const SizedBox(height: 12),
         Row(children: [
@@ -200,6 +207,60 @@ class _KuliahCardState extends State<_KuliahCard> {
   }
 }
 
+/// Kolom pencarian (membuka halaman Cari Menu).
+class _SearchBar extends StatelessWidget {
+  const _SearchBar();
+
+  @override
+  Widget build(BuildContext context) => Pressable(
+        onTap: () => Navigator.of(context).push(smoothRoute(const SearchPage())),
+        child: Glass(
+          key: const Key('search-bar'),
+          radius: 22,
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+          child: const Row(children: [
+            Icon(Icons.search_rounded, color: kBlue),
+            SizedBox(width: 10),
+            Expanded(child: Text('Cari menu, materi, tugas, ujian…', style: TextStyle(color: kMuted, fontWeight: FontWeight.w600))),
+          ]),
+        ),
+      );
+}
+
+/// Deretan ikon menu (dipakai "Terakhir Dibuka").
+class _IconGrid extends StatelessWidget {
+  const _IconGrid({required this.title, required this.items});
+  final String title;
+  final List<M> items;
+
+  @override
+  Widget build(BuildContext context) => Glass(
+        padding: const EdgeInsets.fromLTRB(10, 16, 10, 8),
+        child: Column(children: [
+          Padding(padding: const EdgeInsets.symmetric(horizontal: 6), child: _section(title)),
+          Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            for (final m in items)
+              Expanded(
+                child: Pressable(
+                  onTap: () => openMenu(context, m),
+                  child: Column(children: [
+                    GlassIcon(icon: m.icon, color: m.color, size: 52),
+                    const SizedBox(height: 6),
+                    Text(m.title,
+                        textAlign: TextAlign.center,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(fontSize: 11.5, height: 1.15, fontWeight: FontWeight.w700, color: kNavy)),
+                  ]),
+                ),
+              ),
+            for (var i = items.length; i < 5; i++) const Expanded(child: SizedBox()),
+          ]),
+          const SizedBox(height: 6),
+        ]),
+      );
+}
+
 class _FavoritCard extends StatelessWidget {
   const _FavoritCard({required this.menus});
   final MenuStore menus;
@@ -255,25 +316,19 @@ class _SpecialBannerState extends State<_SpecialBanner> {
   Timer? _t;
   int _page = 0;
 
-  static const _home = M('My Home', sub: 'Profil dosen', icon: Icons.home_rounded, color: kBlue, route: 'profil');
-  static const _count = 4;
-
-  List<(String, String, List<Color>, M)> get _banners {
-    final mn = widget.menus;
-    return [
-      ('Kelas Live kapan & di mana saja', 'Gabung kelas lewat Sony Meet', const [kNavy, kBlue], mn.zoom),
-      ('Jagalah pikiranmu, lisanmu, hatimu', 'Pesan Kak Sony untuk generasi Z', const [Color(0xFF7C3AED), kBlue], _home),
-      ('Ujian CAT & Panggung Juara', 'Cek skor live di leaderboard', const [Color(0xFFB45309), kGold], mn.liveScore),
-      ('Belajar sambil main', 'Arena Ice Breaking: ARE YOU READY?', const [Color(0xFF0F766E), kMint], mn.arena),
-    ];
-  }
+  // Banner diambil dari bagian "banner" di menu.json; warna gradasi mengikuti warna menu.
+  List<(String, String, List<Color>, M)> get _banners => [
+        for (final m in widget.menus.banner) (m.title, m.sub, [Color.lerp(m.color, kNavy, 0.55)!, m.color], m),
+      ];
 
   @override
   void initState() {
     super.initState();
     _t = Timer.periodic(const Duration(seconds: 5), (_) {
       if (!_pc.hasClients) return;
-      final next = (_page + 1) % _count;
+      final n = widget.menus.banner.length;
+      if (n < 2) return;
+      final next = (_page + 1) % n;
       _pc.animateToPage(next, duration: const Duration(milliseconds: 600), curve: Curves.easeInOutCubic);
     });
   }

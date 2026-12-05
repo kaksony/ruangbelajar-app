@@ -58,6 +58,14 @@ class _RuangBelajarAppState extends State<RuangBelajarApp> with WidgetsBindingOb
       debugShowCheckedModeBanner: false,
       theme: buildTheme(),
       scrollBehavior: const SmoothScroll(),
+      // Huruf besar dari pengaturan HP tetap diikuti, tetapi dibatasi 130% agar tata letak tidak terpotong.
+      builder: (context, child) {
+        final mq = MediaQuery.of(context);
+        return MediaQuery(
+          data: mq.copyWith(textScaler: mq.textScaler.clamp(minScaleFactor: 0.9, maxScaleFactor: 1.3)),
+          child: child!,
+        );
+      },
       home: const WelcomePage(),
     );
   }

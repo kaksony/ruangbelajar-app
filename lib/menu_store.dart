@@ -20,6 +20,10 @@ import 'theme.dart';
 
 const kMenuUrl = 'https://dosenmarsono.estate/ruangbelajar/menu.json';
 const _kCacheKey = 'menu_json';
+const _kRecentKey = 'menu_recent';
+
+/// Identitas sebuah menu yang dapat dibuka (alamat web atau halaman native).
+String menuKey(M m) => m.url ?? (m.route != null ? 'route:${m.route}' : 'title:${m.title}');
 
 // ───────────────────────── Ikon & warna yang boleh dipakai di menu.json ─────────────────────────
 
@@ -149,6 +153,8 @@ const Map<String, Object> kMenuDefaults = {
   'presensiCepat': presensiCepat,
   'belajar': belajarGrid,
   'profilDosen': profilDosen,
+  'akses': aksesCepat,
+  'banner': bannerBeranda,
 };
 
 // ───────────────────────── JSON → menu ─────────────────────────
@@ -253,6 +259,7 @@ Map<String, Object?> menusToJson([Map<String, Object>? sections]) {
 
   return {
     'version': 1,
+    'tahunAjar': kTahunAjar,
     'sections': {
       for (final e in s.entries)
         e.key: e.value is List ? [for (final m in e.value as List<M>) enc(m, null)] : enc(e.value as M, e.key),
@@ -267,6 +274,9 @@ class MenuStore extends ChangeNotifier {
   static final MenuStore instance = MenuStore._();
 
   Map<String, Object> _s = kMenuDefaults;
+
+  /// Label tahun ajaran (kunci "tahunAjar" di menu.json).
+  String tahunAjar = kTahunAjar;
 
   /// true bila menu sedang memakai data dari web (bukan bawaan aplikasi).
   bool fromWeb = false;
@@ -292,12 +302,59 @@ class MenuStore extends ChangeNotifier {
   List<M> get presensiCepat => list('presensiCepat');
   List<M> get belajar => list('belajar');
   List<M> get profilDosen => list('profilDosen');
+  List<M> get akses => list('akses');
+  List<M> get banner => list('banner');
+
+  /// Semua menu yang bisa dibuka (bukan grup), tanpa duplikat — untuk pencarian & "Terakhir Dibuka".
+  /// Nilai map = jalur menu, mis. "Layanan Akademik › Bahan Ajar".
+  Map<M, String> get leaves {
+    final out = <String, (M, String)>{};
+    void walk(M m, String path) {
+      if (m.isGroup) {
+        final p = path.isEmpty ? m.title : '$path › ${m.title}';
+        for (final c in m.children) {
+          walk(c, p);
+        }
+      } else {
+        out.putIfAbsent(menuKey(m), () => (m, path));
+      }
+    }
+
+    for (final v in _s.values) {
+      if (v is M) walk(v, '');
+      if (v is List<M>) {
+        for (final m in v) {
+          walk(m, '');
+        }
+      }
+    }
+    return {for (final e in out.values) e.$1: e.$2};
+  }
+
+  // ───── Terakhir dibuka (tersimpan di HP) ─────
+  List<String> _recent = const [];
+
+  List<M> get recent {
+    final byKey = {for (final m in leaves.keys) menuKey(m): m};
+    return [for (final k in _recent) byKey[k]].whereType<M>().toList();
+  }
+
+  Future<void> markOpened(M m) async {
+    if (m.isGroup || m.soon) return;
+    final k = menuKey(m);
+    _recent = [k, ..._recent.where((e) => e != k)].take(8).toList();
+    notifyListeners();
+    final p = await SharedPreferences.getInstance();
+    await p.setStringList(_kRecentKey, _recent);
+  }
 
   bool _apply(String body) {
     try {
       final j = jsonDecode(body);
       if (j is! Map || j['sections'] is! Map) return false;
       _s = parseMenus(j);
+      final ta = (j['tahunAjar'] ?? '').toString().trim();
+      tahunAjar = ta.isEmpty ? kTahunAjar : ta;
       fromWeb = true;
       return true;
     } catch (_) {
@@ -308,6 +365,7 @@ class MenuStore extends ChangeNotifier {
   /// Muat menu tersimpan (cepat, tanpa internet) lalu perbarui dari web di latar belakang.
   Future<void> load() async {
     final p = await SharedPreferences.getInstance();
+    _recent = p.getStringList(_kRecentKey) ?? const [];
     final cached = p.getString(_kCacheKey);
     if (cached != null && _apply(cached)) notifyListeners();
     refresh();

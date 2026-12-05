@@ -2,23 +2,26 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../glass.dart';
+import '../layout.dart';
 import '../menu_data.dart';
 import '../theme.dart';
 import 'menu_page.dart';
 import 'web_page.dart';
 
+// Setiap halaman native punya tombol "Versi web" ke halaman aslinya, agar isinya selalu bisa dicocokkan.
 Widget dosenRoute(String route) => switch (route) {
-      'about' => const _Page(title: 'About Me', sub: "Don't judge a book by its cover", children: [AboutSection()]),
-      'history' => const _Page(title: 'History', sub: 'Pendidikan & pengalaman', children: [HistorySection()]),
-      'reflection' => const _Page(title: 'Reflection', sub: 'What our students have to say', children: [ReflectionSection()]),
-      'contact' => const _Page(title: 'Kontak', sub: 'Do you have any problems with me?', children: [ContactSection()]),
-      _ => const _Page(title: 'My Home', sub: 'Profil dosen', children: [ProfileCard(), SizedBox(height: 14), AboutSection()]),
+      'about' => const _Page(title: 'About Me', sub: "Don't judge a book by its cover", web: '$kWeb/about.html', children: [AboutSection()]),
+      'history' => const _Page(title: 'History', sub: 'Pendidikan & pengalaman', web: '$kWeb/resume.html', children: [HistorySection()]),
+      'reflection' => const _Page(title: 'Reflection', sub: 'What our students have to say', web: '$kWeb/testimonials.html', children: [ReflectionSection()]),
+      'contact' => const _Page(title: 'Kontak', sub: 'Do you have any problems with me?', web: kWeb, children: [ContactSection()]),
+      _ => const _Page(title: 'My Home', sub: 'Profil dosen', web: '$kWeb/welcome.html', children: [ProfileCard(), SizedBox(height: 14), AboutSection()]),
     };
 
 class _Page extends StatelessWidget {
-  const _Page({required this.title, required this.sub, required this.children});
+  const _Page({required this.title, required this.sub, required this.web, required this.children});
   final String title;
   final String sub;
+  final String web;
   final List<Widget> children;
 
   @override
@@ -27,11 +30,25 @@ class _Page extends StatelessWidget {
     return Scaffold(
       body: LiquidBackground(
         child: Stack(children: [
-          ListView(
-            padding: EdgeInsets.fromLTRB(16, top + 76, 16, 32),
-            children: [for (final c in children) FadeSlideIn(child: c)],
+          LayoutBuilder(builder: (context, c) {
+            final side = sidePad(c.maxWidth);
+            return ListView(
+              padding: EdgeInsets.fromLTRB(side, top + 76, side, 32),
+              children: [for (final c in children) FadeSlideIn(child: c)],
+            );
+          }),
+          Positioned(
+            top: 0,
+            left: 0,
+            right: 0,
+            child: GlassTopBar(title: title, subtitle: sub, actions: [
+              IconButton(
+                tooltip: 'Versi web',
+                icon: const Icon(Icons.public_rounded, color: kNavy),
+                onPressed: () => Navigator.of(context).push(smoothRoute(WebPage(title: title, url: web))),
+              ),
+            ]),
           ),
-          Positioned(top: 0, left: 0, right: 0, child: GlassTopBar(title: title, subtitle: sub)),
         ]),
       ),
     );

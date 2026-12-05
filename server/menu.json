@@ -1,5 +1,6 @@
 {
   "version": 1,
+  "tahunAjar": "TA 2026/2027",
   "sections": {
     "presensi": {
       "title": "Absensi Kelas",
@@ -33,14 +34,14 @@
           "sub": "Indikator kuesioner",
           "icon": "quiz",
           "color": "gold",
-          "soon": true
+          "url": "https://dosenmarsono.estate/bimbingan/Presensi/presensi.php"
         },
         {
           "title": "Panduan Parafrase",
           "sub": "Tips lolos Turnitin",
           "icon": "spellcheck",
           "color": "coral",
-          "soon": true
+          "url": "https://dosenmarsono.estate/bimbingan/Presensi/presensi.php"
         }
       ]
     },
@@ -166,33 +167,33 @@
               "title": "Certification Supplier",
               "icon": "verified",
               "color": "mint",
-              "tag": "NEW",
-              "soon": true
+              "url": "https://dosenmarsono.estate/rangkuman/bahan_ajar.php",
+              "tag": "NEW"
             },
             {
               "title": "Magang Berdampak",
               "icon": "work",
               "color": "blue",
-              "soon": true
+              "url": "https://dosenmarsono.estate/rangkuman/bahan_ajar.php"
             },
             {
               "title": "Studi Kasus 1 (M. Ritel)",
               "icon": "cases",
               "color": "purple",
-              "soon": true
+              "url": "https://dosenmarsono.estate/rangkuman/bahan_ajar.php"
             },
             {
               "title": "Makalah Kelompok",
               "icon": "groups",
               "color": "coral",
-              "tag": "HOT",
-              "soon": true
+              "url": "https://dosenmarsono.estate/rangkuman/bahan_ajar.php",
+              "tag": "HOT"
             },
             {
               "title": "Projek Akhir 5",
               "icon": "flag",
               "color": "gold",
-              "soon": true
+              "url": "https://dosenmarsono.estate/rangkuman/bahan_ajar.php"
             }
           ]
         },
@@ -205,35 +206,35 @@
               "title": "Semester 5",
               "icon": "draw",
               "color": "mint",
-              "tag": "NEW",
-              "soon": true
+              "url": "https://dosenmarsono.estate/rangkuman/bahan_ajar.php",
+              "tag": "NEW"
             },
             {
               "title": "Semester 3",
               "icon": "draw",
               "color": "coral",
-              "tag": "HOT",
-              "soon": true
+              "url": "https://dosenmarsono.estate/rangkuman/bahan_ajar.php",
+              "tag": "HOT"
             },
             {
               "title": "P 4",
               "icon": "draw",
               "color": "purple",
-              "tag": "TRENDING",
-              "soon": true
+              "url": "https://dosenmarsono.estate/rangkuman/bahan_ajar.php",
+              "tag": "TRENDING"
             },
             {
               "title": "P 5",
               "icon": "draw",
               "color": "blue",
-              "soon": true
+              "url": "https://dosenmarsono.estate/rangkuman/bahan_ajar.php"
             },
             {
               "title": "P 6",
               "icon": "draw",
               "color": "coral",
-              "tag": "HOT",
-              "soon": true
+              "url": "https://dosenmarsono.estate/rangkuman/bahan_ajar.php",
+              "tag": "HOT"
             }
           ]
         },
@@ -246,22 +247,22 @@
               "title": "Materi Manajemen Lama",
               "icon": "archive",
               "color": "muted",
-              "tag": "ARSIP",
-              "soon": true
+              "url": "https://dosenmarsono.estate/rangkuman/bahan_ajar.php",
+              "tag": "ARSIP"
             },
             {
               "title": "Pengantar Bisnis 2024",
               "icon": "archive",
               "color": "muted",
-              "tag": "ARSIP",
-              "soon": true
+              "url": "https://dosenmarsono.estate/rangkuman/bahan_ajar.php",
+              "tag": "ARSIP"
             },
             {
               "title": "Data Praktikum Lama",
               "icon": "archive",
               "color": "muted",
-              "tag": "ARSIP",
-              "soon": true
+              "url": "https://dosenmarsono.estate/rangkuman/bahan_ajar.php",
+              "tag": "ARSIP"
             }
           ]
         }
@@ -309,6 +310,13 @@
       "icon": "edit_note",
       "color": "purple",
       "children": [
+        {
+          "title": "Portal Ujian",
+          "sub": "Mulai ujian · nilai · area dosen",
+          "icon": "school",
+          "color": "navy",
+          "url": "https://ujian.dosenmarsono.estate/"
+        },
         {
           "title": "Mata Kuliah Umum",
           "sub": "Kuis, UTS/UAS & Matrikulasi seluruh mata kuliah",
@@ -517,7 +525,7 @@
           "sub": "Game baru",
           "icon": "casino",
           "color": "purple",
-          "soon": true
+          "url": "https://dosenmarsono.estate/arena/arena/index.html"
         }
       ]
     },
@@ -699,7 +707,7 @@
               "title": "Menu 4",
               "icon": "casino",
               "color": "purple",
-              "soon": true
+              "url": "https://dosenmarsono.estate/arena/arena/index.html"
             }
           ]
         },
@@ -864,6 +872,68 @@
         "icon": "mail",
         "color": "coral",
         "route": "contact"
+      }
+    ],
+    "akses": [
+      {
+        "title": "Ujian",
+        "icon": "edit_note",
+        "color": "purple",
+        "url": "https://ujian.dosenmarsono.estate/"
+      },
+      {
+        "title": "Nilai Live",
+        "icon": "leaderboard",
+        "color": "gold",
+        "url": "https://kelaskaksony.dosenmarsono.estate/live_score.php"
+      },
+      {
+        "title": "Bahan Ajar",
+        "icon": "menu_book",
+        "color": "blue",
+        "url": "https://dosenmarsono.estate/rangkuman/bahan_ajar.php"
+      },
+      {
+        "title": "Arena",
+        "icon": "sports_esports",
+        "color": "coral",
+        "url": "https://dosenmarsono.estate/arena/arena/index.html"
+      },
+      {
+        "title": "Kelas Live",
+        "icon": "videocam",
+        "color": "mint",
+        "url": "https://dosenmarsono.estate/sonymeet"
+      }
+    ],
+    "banner": [
+      {
+        "title": "Kelas Live kapan & di mana saja",
+        "sub": "Gabung kelas lewat Sony Meet",
+        "icon": "videocam",
+        "color": "blue",
+        "url": "https://dosenmarsono.estate/sonymeet"
+      },
+      {
+        "title": "Jagalah pikiranmu, lisanmu, hatimu",
+        "sub": "Pesan Kak Sony untuk generasi Z",
+        "icon": "home",
+        "color": "purple",
+        "route": "profil"
+      },
+      {
+        "title": "Ujian CAT & Panggung Juara",
+        "sub": "Cek skor live di leaderboard",
+        "icon": "emoji_events",
+        "color": "gold",
+        "url": "https://kelaskaksony.dosenmarsono.estate/live_score.php"
+      },
+      {
+        "title": "Belajar sambil main",
+        "sub": "Arena Ice Breaking: ARE YOU READY?",
+        "icon": "sports_esports",
+        "color": "mint",
+        "url": "https://dosenmarsono.estate/arena/arena/index.html"
       }
     ]
   }

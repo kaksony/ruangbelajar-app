@@ -8,6 +8,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ruangbelajar/menu_data.dart';
 import 'package:ruangbelajar/menu_store.dart';
+import 'package:ruangbelajar/screens/search_page.dart';
 
 void main() {
   test('menu bawaan → JSON → menu: isinya sama persis', () {
@@ -56,6 +57,17 @@ void main() {
       }
     });
     expect(m['tugas'], isNotNull);
+  });
+
+  test('cari menu: tanpa beda huruf besar/kecil, semua kata harus cocok, tanpa duplikat', () {
+    final leaves = MenuStore.instance.leaves;
+    final bf = searchMenus(leaves, 'FORECAST');
+    expect(bf.map((h) => h.$1.title), contains('Business Forecasting'));
+    expect(searchMenus(leaves, 'upload terpadu').every((h) => '${h.$1.title} ${h.$1.sub} ${h.$2}'.toLowerCase().contains('upload')), isTrue);
+    expect(searchMenus(leaves, 'zzzz-tidak-ada'), isEmpty);
+    expect(searchMenus(leaves, '   '), isEmpty);
+    final urls = [for (final m in leaves.keys) menuKey(m)];
+    expect(urls.toSet().length, urls.length);
   });
 
   test('server/menu.json sama dengan menu bawaan', () {

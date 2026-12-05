@@ -4,6 +4,8 @@
 //   M('Judul', sub: 'keterangan', icon: Icons.xxx, color: kBlue, url: 'https://...')      // membuka halaman web
 //   M('Judul', children: [ ... ])                                                         // menu di dalam menu
 //   M('Judul', route: 'profil')                                                           // halaman native
+//   Menu yang di web belum aktif → arahkan ke halaman web tempat menu itu berada (bukan "segera hadir"),
+//   supaya aplikasi & web selalu sama. (soon: true tetap didukung bila benar-benar perlu.)
 //   M('Judul', soon: true)                                                                // "Segera hadir"
 //   tag: 'NEW' / 'HOT' / 'TRENDING' / 'ARSIP' memberi label kecil berwarna.
 import 'package:material_ui/material_ui.dart';
@@ -12,6 +14,12 @@ import 'theme.dart';
 
 const kWeb = 'https://dosenmarsono.estate';
 const kUjian = 'https://kelaskaksony.dosenmarsono.estate';
+
+// Halaman web induk (dipakai menu yang isinya dikelola langsung di web).
+const kBahanAjarWeb = '$kWeb/rangkuman/bahan_ajar.php';
+const kPresensiWeb = '$kWeb/bimbingan/Presensi/presensi.php';
+const kArenaWeb = '$kWeb/arena/arena/index.html';
+const kPortalUjian = 'https://ujian.dosenmarsono.estate/';
 
 class M {
   const M(
@@ -58,8 +66,8 @@ const presensi = M('Absensi Kelas',
           icon: Icons.account_tree_rounded,
           color: kPurple,
           url: 'https://docs.google.com/document/d/1-09yMfkZE8b0KdLITcAmVheOq8dv9QTz6hIKsexfeWY/edit?usp=drive_web'),
-      M('Bank Kuesioner', sub: 'Indikator kuesioner', icon: Icons.quiz_rounded, color: kGold, soon: true),
-      M('Panduan Parafrase', sub: 'Tips lolos Turnitin', icon: Icons.spellcheck_rounded, color: kCoral, soon: true),
+      M('Bank Kuesioner', sub: 'Indikator kuesioner', icon: Icons.quiz_rounded, color: kGold, url: kPresensiWeb),
+      M('Panduan Parafrase', sub: 'Tips lolos Turnitin', icon: Icons.spellcheck_rounded, color: kCoral, url: kPresensiWeb),
     ]);
 
 const bahanAjar = M('Bahan Ajar',
@@ -84,23 +92,23 @@ const bahanAjar = M('Bahan Ajar',
         M('Artikel MIP', icon: Icons.feed_rounded, color: kGold, url: '$kWeb/bimbingan/kelola_materi.php?matkul=artikel-mip'),
       ]),
       M('Projek & Program', icon: Icons.rocket_launch_rounded, color: kGold, children: [
-        M('Certification Supplier', icon: Icons.verified_rounded, color: kMint, tag: 'NEW', soon: true),
-        M('Magang Berdampak', icon: Icons.work_rounded, color: kBlue, soon: true),
-        M('Studi Kasus 1 (M. Ritel)', icon: Icons.cases_rounded, color: kPurple, soon: true),
-        M('Makalah Kelompok', icon: Icons.groups_rounded, color: kCoral, tag: 'HOT', soon: true),
-        M('Projek Akhir 5', icon: Icons.flag_rounded, color: kGold, soon: true),
+        M('Certification Supplier', icon: Icons.verified_rounded, color: kMint, tag: 'NEW', url: kBahanAjarWeb),
+        M('Magang Berdampak', icon: Icons.work_rounded, color: kBlue, url: kBahanAjarWeb),
+        M('Studi Kasus 1 (M. Ritel)', icon: Icons.cases_rounded, color: kPurple, url: kBahanAjarWeb),
+        M('Makalah Kelompok', icon: Icons.groups_rounded, color: kCoral, tag: 'HOT', url: kBahanAjarWeb),
+        M('Projek Akhir 5', icon: Icons.flag_rounded, color: kGold, url: kBahanAjarWeb),
       ]),
       M('TTD Kak Sony', icon: Icons.draw_rounded, color: kCoral, children: [
-        M('Semester 5', icon: Icons.draw_rounded, color: kMint, tag: 'NEW', soon: true),
-        M('Semester 3', icon: Icons.draw_rounded, color: kCoral, tag: 'HOT', soon: true),
-        M('P 4', icon: Icons.draw_rounded, color: kPurple, tag: 'TRENDING', soon: true),
-        M('P 5', icon: Icons.draw_rounded, color: kBlue, soon: true),
-        M('P 6', icon: Icons.draw_rounded, color: kCoral, tag: 'HOT', soon: true),
+        M('Semester 5', icon: Icons.draw_rounded, color: kMint, tag: 'NEW', url: kBahanAjarWeb),
+        M('Semester 3', icon: Icons.draw_rounded, color: kCoral, tag: 'HOT', url: kBahanAjarWeb),
+        M('P 4', icon: Icons.draw_rounded, color: kPurple, tag: 'TRENDING', url: kBahanAjarWeb),
+        M('P 5', icon: Icons.draw_rounded, color: kBlue, url: kBahanAjarWeb),
+        M('P 6', icon: Icons.draw_rounded, color: kCoral, tag: 'HOT', url: kBahanAjarWeb),
       ]),
       M('Arsip 2024/2025', icon: Icons.inventory_rounded, color: kMuted, children: [
-        M('Materi Manajemen Lama', icon: Icons.archive_rounded, color: kMuted, tag: 'ARSIP', soon: true),
-        M('Pengantar Bisnis 2024', icon: Icons.archive_rounded, color: kMuted, tag: 'ARSIP', soon: true),
-        M('Data Praktikum Lama', icon: Icons.archive_rounded, color: kMuted, tag: 'ARSIP', soon: true),
+        M('Materi Manajemen Lama', icon: Icons.archive_rounded, color: kMuted, tag: 'ARSIP', url: kBahanAjarWeb),
+        M('Pengantar Bisnis 2024', icon: Icons.archive_rounded, color: kMuted, tag: 'ARSIP', url: kBahanAjarWeb),
+        M('Data Praktikum Lama', icon: Icons.archive_rounded, color: kMuted, tag: 'ARSIP', url: kBahanAjarWeb),
       ]),
     ]);
 
@@ -128,6 +136,7 @@ const tugas = M('Tugas', sub: 'Tugas kelas, upload & pengumpulan', icon: Icons.a
 ]);
 
 const ujian = M('Ujian Class', sub: 'Kuis, UTS/UAS, Matrikulasi & nilai', icon: Icons.edit_note_rounded, color: kPurple, children: [
+  M('Portal Ujian', sub: 'Mulai ujian · nilai · area dosen', icon: Icons.school_rounded, color: kNavy, url: kPortalUjian),
   M('Mata Kuliah Umum',
       sub: 'Kuis, UTS/UAS & Matrikulasi seluruh mata kuliah',
       icon: Icons.quiz_rounded,
@@ -188,7 +197,7 @@ const arena = M('Arena Ice Breaking', sub: 'ARE YOU READY? Game belajar seru', i
   M('Dayung Sampan', sub: 'Berpasangan · sinkronisasi angka', icon: Icons.rowing_rounded, color: kBlue, url: '$kWeb/arena/dayung/index.php'),
   M('Rangkai Kata', sub: 'Berpasangan · susun kata bahasa Inggris', icon: Icons.abc_rounded, color: kMint, url: '$kWeb/arena/kata/index.php'),
   M('Leaderboard Ice Breaking', icon: Icons.emoji_events_rounded, color: kGold, url: '$kWeb/arena/icebreaking/leaderboard.php'),
-  M('Menu 4', sub: 'Game baru', icon: Icons.casino_rounded, color: kPurple, soon: true),
+  M('Menu 4', sub: 'Game baru', icon: Icons.casino_rounded, color: kPurple, url: kArenaWeb),
 ]);
 
 const pakta = M('Pakta Integritas', sub: 'Arsip pakta integritas ITB Tuban', icon: Icons.verified_user_rounded, color: kNavy, children: [
@@ -232,7 +241,7 @@ const webMenu = M('Semua Menu', sub: 'Sama seperti di web dosenmarsono.estate', 
     M('Panjat Pinang & Tarik Tambang', icon: Icons.calculate_rounded, color: kCoral, url: '$kWeb/arena/icebreaking/index.php'),
     M('Dayung Sampan', icon: Icons.rowing_rounded, color: kBlue, url: '$kWeb/arena/dayung/index.php'),
     M('Rangkai Kata', icon: Icons.abc_rounded, color: kMint, url: '$kWeb/arena/kata/index.php'),
-    M('Menu 4', icon: Icons.casino_rounded, color: kPurple, soon: true),
+    M('Menu 4', icon: Icons.casino_rounded, color: kPurple, url: kArenaWeb),
   ]),
   M('My Home', sub: 'Profil dosen', icon: Icons.home_rounded, color: kBlue, route: 'profil'),
   M('About Me', sub: 'Keahlian & minat riset', icon: Icons.person_rounded, color: kMint, route: 'about'),
@@ -266,6 +275,26 @@ const profilDosen = <M>[
   works,
   M('Reflection', sub: 'Kata mahasiswa', icon: Icons.format_quote_rounded, color: kPurple, route: 'reflection'),
   M('Kontak', sub: 'Email & Instagram', icon: Icons.mail_rounded, color: kCoral, route: 'contact'),
+];
+
+/// Tahun ajaran yang tampil di kartu "Ruang Kuliah".
+const kTahunAjar = 'TA 2026/2027';
+
+/// Akses cepat di layar pembuka (sebelum login) — alamatnya sama dengan tombol di halaman depan web.
+const aksesCepat = <M>[
+  M('Ujian', icon: Icons.edit_note_rounded, color: kPurple, url: kPortalUjian),
+  M('Nilai Live', icon: Icons.leaderboard_rounded, color: kGold, url: '$kUjian/live_score.php'),
+  M('Bahan Ajar', icon: Icons.menu_book_rounded, color: kBlue, url: kBahanAjarWeb),
+  M('Arena', icon: Icons.sports_esports_rounded, color: kCoral, url: kArenaWeb),
+  M('Kelas Live', icon: Icons.videocam_rounded, color: kMint, url: '$kWeb/sonymeet'),
+];
+
+/// Banner "Spesial Untuk Anda" di Beranda (judul, keterangan, warna, tujuan).
+const bannerBeranda = <M>[
+  M('Kelas Live kapan & di mana saja', sub: 'Gabung kelas lewat Sony Meet', icon: Icons.videocam_rounded, color: kBlue, url: '$kWeb/sonymeet'),
+  M('Jagalah pikiranmu, lisanmu, hatimu', sub: 'Pesan Kak Sony untuk generasi Z', icon: Icons.home_rounded, color: kPurple, route: 'profil'),
+  M('Ujian CAT & Panggung Juara', sub: 'Cek skor live di leaderboard', icon: Icons.emoji_events_rounded, color: kGold, url: '$kUjian/live_score.php'),
+  M('Belajar sambil main', sub: 'Arena Ice Breaking: ARE YOU READY?', icon: Icons.sports_esports_rounded, color: kMint, url: kArenaWeb),
 ];
 
 /// Kata mutiara dari halaman depan web (banner "Spesial Untuk Anda").

@@ -153,7 +153,7 @@ class _HomeShellState extends State<HomeShell> {
               )
             else
               Positioned(left: 14, right: 14, bottom: pad.bottom + 10, child: _NavBar(tab: _tab, onTap: _go, onCenter: _presensi, items: _items)),
-            UpdateIsland(onOpen: () => showSettingsSheet(context)),
+            UpdateIsland(onOpen: () => showSettingsSheet(context, onLogout: _logout)),
           ]),
         ),
       ),
@@ -180,7 +180,7 @@ class _Header extends StatelessWidget {
         height: kHeaderH - 18,
         child: Row(children: [
           Pressable(
-            onTap: () => showSettingsSheet(context),
+            onTap: () => showSettingsSheet(context, onLogout: onLogout),
             child: Container(
               width: 48,
               height: 48,
@@ -219,12 +219,7 @@ class _Header extends StatelessWidget {
               onPressed: () => Navigator.of(context).push(smoothRoute(const NewsPage())),
             ),
           ),
-          const SettingsButton(),
-          IconButton(
-            tooltip: 'Keluar',
-            icon: const Icon(Icons.logout_rounded, color: Colors.white, size: 25),
-            onPressed: onLogout,
-          ),
+          SettingsButton(onLogout: onLogout),
         ]),
       ),
     );
@@ -261,11 +256,16 @@ class _NavBar extends StatelessWidget {
                 child: Icon(items[i].$1, color: sel ? kBlue : kNavy.withValues(alpha: 0.65), size: 25),
               ),
               const SizedBox(height: 2),
-              Text(items[i].$2,
-                  style: TextStyle(
-                      fontSize: 11,
-                      fontWeight: sel ? FontWeight.w800 : FontWeight.w600,
-                      color: sel ? kBlue : kNavy.withValues(alpha: 0.7))),
+              // Satu baris & mengecil sendiri bila huruf HP diperbesar (tidak terpotong).
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(items[i].$2,
+                    maxLines: 1,
+                    style: TextStyle(
+                        fontSize: 11,
+                        fontWeight: sel ? FontWeight.w800 : FontWeight.w600,
+                        color: sel ? kBlue : kNavy.withValues(alpha: 0.7))),
+              ),
             ]),
           ),
         ),
@@ -285,7 +285,7 @@ class _NavBar extends StatelessWidget {
             child: Row(children: [item(0), item(1), const SizedBox(width: 74), item(2), item(3)]),
           ),
         ),
-        // Tombol tengah: Presensi (seperti tombol pindai di aplikasi bank)
+        // Tombol tengah: Presensi cepat
         Positioned(
           top: 0,
           child: Pressable(
@@ -305,7 +305,7 @@ class _NavBar extends StatelessWidget {
                   border: Border.all(color: Colors.white, width: 3),
                   boxShadow: [BoxShadow(color: kBlue.withValues(alpha: 0.45), blurRadius: 18, offset: const Offset(0, 8))],
                 ),
-                child: const Icon(Icons.qr_code_scanner_rounded, color: Colors.white, size: 30),
+                child: const Icon(Icons.how_to_reg_rounded, color: Colors.white, size: 30),
               ),
               const SizedBox(height: 2),
               const Text('Presensi', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w900, color: kNavy)),
@@ -380,7 +380,7 @@ class _NavRail extends StatelessWidget {
                   ),
                   border: Border.all(color: Colors.white, width: 3),
                 ),
-                child: const Icon(Icons.qr_code_scanner_rounded, color: Colors.white, size: 26),
+                child: const Icon(Icons.how_to_reg_rounded, color: Colors.white, size: 26),
               ),
               const SizedBox(height: 2),
               const Text('Presensi', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w900, color: kNavy)),

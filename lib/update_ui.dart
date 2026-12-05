@@ -10,8 +10,11 @@ import 'update.dart';
 
 /// Tombol roda gigi — bertitik merah bila ada update firmware.
 class SettingsButton extends StatelessWidget {
-  const SettingsButton({super.key, this.color = Colors.white});
+  const SettingsButton({super.key, this.color = Colors.white, this.onLogout});
   final Color color;
+
+  /// Bila diisi, lembar Pengaturan menampilkan tombol "Keluar dari akun".
+  final VoidCallback? onLogout;
 
   @override
   Widget build(BuildContext context) {
@@ -21,14 +24,14 @@ class SettingsButton extends StatelessWidget {
       builder: (context, _) => IconButton(
         tooltip: 'Pengaturan',
         icon: RedDot(show: u.attention, child: Icon(Icons.settings_outlined, size: 26, color: color)),
-        onPressed: () => showSettingsSheet(context),
+        onPressed: () => showSettingsSheet(context, onLogout: onLogout),
       ),
     );
   }
 }
 
 /// Lembar kaca "Pengaturan" dari bawah layar.
-Future<void> showSettingsSheet(BuildContext context) {
+Future<void> showSettingsSheet(BuildContext context, {VoidCallback? onLogout}) {
   final u = UpdateController.instance;
   u.check();
   return showModalBottomSheet<void>(
@@ -46,7 +49,15 @@ Future<void> showSettingsSheet(BuildContext context) {
           padding: const EdgeInsets.fromLTRB(20, 10, 20, 16),
           child: ListenableBuilder(
             listenable: u,
-            builder: (ctx, _) => _SettingsBody(u: u),
+            builder: (ctx, _) => _SettingsBody(
+              u: u,
+              onLogout: onLogout == null
+                  ? null
+                  : () {
+                      Navigator.pop(ctx);
+                      onLogout();
+                    },
+            ),
           ),
         ),
       ),
@@ -55,8 +66,9 @@ Future<void> showSettingsSheet(BuildContext context) {
 }
 
 class _SettingsBody extends StatelessWidget {
-  const _SettingsBody({required this.u});
+  const _SettingsBody({required this.u, this.onLogout});
   final UpdateController u;
+  final VoidCallback? onLogout;
 
   @override
   Widget build(BuildContext context) {
@@ -148,6 +160,23 @@ class _SettingsBody extends StatelessWidget {
         const SizedBox(height: 8),
         const Text('Aplikasi akan tertutup. Buka lagi — pembaruan langsung aktif, tanpa unduh ulang aplikasi.',
             style: TextStyle(fontSize: 12, color: kMuted)),
+      ],
+      if (onLogout != null) ...[
+        const SizedBox(height: 12),
+        Glass(
+          radius: 22,
+          opacity: 0.5,
+          shadow: false,
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+          child: ListTile(
+            key: const Key('logout-tile'),
+            contentPadding: EdgeInsets.zero,
+            leading: const GlassIcon(icon: Icons.logout_rounded, color: kCoral, size: 46),
+            title: const Text('Keluar dari akun', style: TextStyle(fontWeight: FontWeight.w800, color: kNavy)),
+            subtitle: const Text('Ganti akun atau login sebagai pengguna lain'),
+            onTap: onLogout,
+          ),
+        ),
       ],
     ]);
   }

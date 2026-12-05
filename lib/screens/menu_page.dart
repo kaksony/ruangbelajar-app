@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../glass.dart';
 import '../layout.dart';
 import '../menu_data.dart';
+import '../menu_store.dart';
 import '../theme.dart';
 import 'dosen_pages.dart';
 import 'web_page.dart';
@@ -26,6 +27,7 @@ void openMenu(BuildContext context, M m) {
   } else {
     return;
   }
+  if (!m.isGroup) MenuStore.instance.markOpened(m);
   Navigator.of(context).push(smoothRoute(page));
 }
 

@@ -185,9 +185,23 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
-  // Responsif: HP tegak, HP miring, tablet — tanpa garis kuning-hitam (overflow).
-  for (final size in const [Size(360, 780), Size(780, 360), Size(1280, 800)]) {
-    testWidgets('beranda tampil rapi di layar ${size.width.toInt()}x${size.height.toInt()}', (tester) async {
+  test('tidak ada lagi menu "segera hadir": semua diarahkan ke halaman web', () {
+    final roots = [webMenu, layanan, works, arena, areaDosen, ...favorit, ...aksesCepat, ...bannerBeranda];
+    for (final r in roots) {
+      for (final m in allNodes(r)) {
+        expect(m.soon, isFalse, reason: m.title);
+      }
+    }
+  });
+
+  // Responsif: HP tegak, HP miring, tablet, huruf besar — tanpa garis kuning-hitam (overflow).
+  for (final (size, scale) in const [
+    (Size(360, 780), 1.0),
+    (Size(780, 360), 1.0),
+    (Size(1280, 800), 1.0),
+    (Size(360, 780), 1.3),
+  ]) {
+    testWidgets('beranda tampil rapi di layar ${size.width.toInt()}x${size.height.toInt()} huruf ${scale}x', (tester) async {
       SharedPreferences.setMockInitialValues({});
       UpdateController.instance =
           UpdateController(fetch: () async => null, version: () async => '1.0.1', sideload: () async => false);
@@ -195,10 +209,12 @@ void main() {
       tester.view.physicalSize = size;
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
+      tester.platformDispatcher.textScaleFactorTestValue = scale;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
       await tester.pumpWidget(MaterialApp(theme: buildTheme(), home: const HomeShell()));
       await tester.pump(const Duration(seconds: 2));
       expect(find.byKey(const Key('presensi-button')), findsOneWidget);
-      expect(find.text('Ruang Kuliah'), findsOneWidget);
+      expect(find.byKey(const Key('search-bar')), findsOneWidget);
       await tester.pumpWidget(const SizedBox());
       await Session.instance.logout();
     });
