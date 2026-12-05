@@ -5,6 +5,7 @@ import 'package:ruangbelajar/glass.dart';
 import 'package:ruangbelajar/main.dart';
 import 'package:ruangbelajar/menu_data.dart';
 import 'package:ruangbelajar/screens/home_shell.dart';
+import 'package:ruangbelajar/screens/phone_duo.dart';
 import 'package:ruangbelajar/theme.dart';
 import 'package:ruangbelajar/screens/web_page.dart';
 import 'package:ruangbelajar/session.dart';
@@ -177,7 +178,7 @@ void main() {
     await Session.instance.load();
     await tester.pumpWidget(const RuangBelajarApp());
     await tester.pump(const Duration(seconds: 1));
-    expect(find.text('Ruang Belajar'), findsOneWidget);
+    expect(find.text('Ruang Belajar'), findsWidgets); // judul + layar HP lipat
     expect(find.byKey(const Key('login-button')), findsOneWidget);
     expect(find.text('Login'), findsOneWidget);
     expect(find.text('Nilai Live'), findsOneWidget);
@@ -194,6 +195,30 @@ void main() {
     }
   });
 
+  test('HP lipat: tertutup di awal & akhir, terbuka di tengah', () {
+    expect(duoOpenness(0), 0);
+    expect(duoOpenness(0.5), 1);
+    expect(duoOpenness(0.99), 0);
+    expect(duoLogoProgress(0.1), 0);
+    expect(duoLogoProgress(0.9), 1);
+  });
+
+  for (final w in const [320.0, 420.0, 900.0]) {
+    testWidgets('HP lipat tampil mulus tanpa galat di lebar ${w.toInt()}', (tester) async {
+      await tester.pumpWidget(MaterialApp(
+        home: Center(
+          child: SizedBox(width: w, height: w * 0.82, child: PhoneDuoBanner(items: webMenu.children)),
+        ),
+      ));
+      // Lewati satu putaran penuh: tutup → buka → logo → tutup.
+      for (var i = 0; i < 32; i++) {
+        await tester.pump(kDuoCycle ~/ 32);
+      }
+      expect(find.byType(PhoneDuoBanner), findsOneWidget);
+      await tester.pumpWidget(const SizedBox());
+    });
+  }
+
   for (final size in const [Size(360, 780), Size(780, 360), Size(1280, 800)]) {
     testWidgets('layar pembuka rapi di ${size.width.toInt()}x${size.height.toInt()}', (tester) async {
       SharedPreferences.setMockInitialValues({});
@@ -206,7 +231,10 @@ void main() {
       await tester.pumpWidget(const RuangBelajarApp());
       await tester.pump(const Duration(seconds: 2));
       expect(find.byKey(const Key('login-button')), findsOneWidget);
-      expect(find.text('Selamat datang'), findsOneWidget);
+      expect(find.byKey(const Key('phone-duo')), findsOneWidget);
+      for (var i = 0; i < 16; i++) {
+        await tester.pump(kDuoCycle ~/ 16); // satu putaran buka-tutup tanpa galat
+      }
       await tester.pumpWidget(const SizedBox());
     });
   }

@@ -11,15 +11,8 @@ import '../theme.dart';
 import '../update_ui.dart';
 import 'home_shell.dart';
 import 'login_page.dart';
-import 'hero_promo.dart';
 import 'menu_page.dart';
-
-/// Slide pertama layar pembuka (ketuk = login).
-const _intro = M('Belajar jadi lebih seru di satu aplikasi',
-    sub: 'Presensi, materi, tugas, ujian, nilai live & arena game — semua menu web Kak Sony ada di sini.',
-    icon: Icons.school_rounded,
-    color: kBlue,
-    route: 'profil');
+import 'phone_duo.dart';
 
 class WelcomePage extends StatefulWidget {
   const WelcomePage({super.key});
@@ -94,13 +87,21 @@ class _WelcomePageState extends State<WelcomePage> {
                     child: Center(
                       child: ConstrainedBox(
                         constraints: const BoxConstraints(maxWidth: 620),
+                        // Banner utama: HP lipat buka-tutup dengan animasi logo DOSENMARSONO & halaman web Kak Sony.
                         child: ListenableBuilder(
                           listenable: MenuStore.instance,
-                          builder: (context, _) => HeroCarousel(
-                            big: true,
-                            slides: [_intro, ...MenuStore.instance.banner],
-                            kickers: const ['Selamat datang', 'Kelas Live', 'Pesan Kak Sony', 'Panggung Juara', 'Arena Game'],
-                            onTap: (m) => identical(m, _intro) ? _login() : openMenu(context, m),
+                          builder: (context, _) => Container(
+                            key: const Key('phone-duo'),
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(30),
+                              gradient: const LinearGradient(
+                                begin: Alignment.topLeft,
+                                end: Alignment.bottomRight,
+                                colors: [Color(0xFF16233F), Color(0xFF233E7A), Color(0xFF3B6FE0)],
+                              ),
+                              boxShadow: [BoxShadow(color: kNavy.withValues(alpha: 0.35), blurRadius: 24, offset: const Offset(0, 12))],
+                            ),
+                            child: PhoneDuoBanner(items: MenuStore.instance.webMenu.children, onTap: _login),
                           ),
                         ),
                       ),

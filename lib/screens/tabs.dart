@@ -1,4 +1,6 @@
 // Isi keempat tab: Beranda, Belajar, Arena, Dosen.
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 
 import '../glass.dart';
@@ -10,6 +12,7 @@ import '../theme.dart';
 import 'dosen_pages.dart';
 import 'hero_promo.dart';
 import 'menu_page.dart';
+import 'phone_duo.dart';
 import 'search_page.dart';
 
 String _greeting(DateTime now) {
@@ -318,8 +321,28 @@ class _SpecialBannerState extends State<_SpecialBanner> {
       padding: const EdgeInsets.fromLTRB(14, 16, 14, 12),
       child: Column(children: [
         Padding(padding: const EdgeInsets.symmetric(horizontal: 2), child: _section('Spesial Untuk Anda')),
+        // HP lipat yang membuka-menutup: layar kiri animasi logo DOSENMARSONO, layar kanan halaman web.
+        LayoutBuilder(
+          builder: (context, c) => Container(
+            key: const Key('phone-duo'),
+            height: math.min(c.maxWidth * 0.82, 380),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(22),
+              gradient: const LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [Color(0xFF16233F), Color(0xFF233E7A), Color(0xFF3B6FE0)],
+              ),
+            ),
+            child: PhoneDuoBanner(
+              items: widget.menus.webMenu.children,
+              onTap: () => openMenu(context, widget.menus.webMenu),
+            ),
+          ),
+        ),
+        const SizedBox(height: 10),
         SizedBox(
-          height: 190,
+          height: 170,
           child: HeroCarousel(
             slides: widget.menus.banner,
             kickers: const ['Kelas Live', 'Pesan Kak Sony', 'Panggung Juara', 'Arena Game'],
