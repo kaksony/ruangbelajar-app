@@ -133,10 +133,25 @@ jobs:
             echo "::error::Secret RB_KEYSTORE_B64 / RB_KEY_PASSWORD belum diisi. Lihat README langkah 3."
             exit 1
           fi
+          # Spasi/baris baru yang ikut tersalin dari Notepad dibuang (sandi hanya huruf & angka).
+          PW="$(printf '%s' "$PW" | tr -d '[:space:]')"
           mkdir -p signing
-          printf '%s' "$KS" | tr -d ' \r\n' | base64 -d > signing/ruangbelajar.jks
+          if ! printf '%s' "$KS" | tr -d '[:space:]' | base64 -d > signing/ruangbelajar.jks 2>/dev/null; then
+            echo "::error::RB_KEYSTORE_B64 bukan teks base64 yang utuh. Salin ulang SELURUH isi signing/KUNCI-APK-RuangBelajar.txt (Ctrl+A, Ctrl+C)."
+            exit 1
+          fi
+          SIZE=$(stat -c%s signing/ruangbelajar.jks)
+          echo "Ukuran kunci: $SIZE byte (seharusnya 2233); panjang sandi: ${#PW} (seharusnya 24)"
           printf '%s' "$PW" > signing/password.txt
-          keytool -list -keystore signing/ruangbelajar.jks -storepass "$PW" >/dev/null && echo "Kunci OK"
+          if ! keytool -list -keystore signing/ruangbelajar.jks -storepass "$PW" >/dev/null 2>&1; then
+            if [ "$SIZE" != "2233" ]; then
+              echo "::error::RB_KEYSTORE_B64 terpotong/salah (ukuran $SIZE byte, seharusnya 2233). Salin ulang seluruh isi signing/KUNCI-APK-RuangBelajar.txt."
+            else
+              echo "::error::RB_KEY_PASSWORD tidak cocok dengan kunci (panjang ${#PW}, seharusnya 24). Salin ulang isi signing/password.txt."
+            fi
+            exit 1
+          fi
+          echo "Kunci OK"
 
       # ---------- Pembaruan kecil (patch Shorebird, ukuran KB) ----------
       - name: Terbitkan patch Shorebird
