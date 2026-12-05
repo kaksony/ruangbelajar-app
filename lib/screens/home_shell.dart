@@ -173,7 +173,7 @@ class _Header extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 16.5)),
-              Text('${s?.nim ?? ''} · ${s?.kelas ?? ''}  ›',
+              Text(s?.isDosen ?? false ? 'Dosen · ITB Tuban  ›' : '${s?.nim ?? ''} · ${s?.kelas ?? ''}  ›',
                   style: TextStyle(color: Colors.white.withValues(alpha: 0.92), fontWeight: FontWeight.w600, fontSize: 12.5)),
             ]),
           ),

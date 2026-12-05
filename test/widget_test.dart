@@ -84,6 +84,33 @@ void main() {
     });
   });
 
+  // Kode akses asli sengaja TIDAK ditulis di sini (repo publik). Yang diuji: rumus sidik sama dengan
+  // rumus yang dipakai untuk membuat kHashDosen/kHashMahasiswa (PowerShell SHA-256 "ruangbelajar:<kode>").
+  group('kode akses login', () {
+    test('rumus sidik cocok dengan pembuat sidik', () {
+      expect(accessHash('contoh123'), '1513124ca05ad1966e6f2b27deb270cf241929453b0941f4273b063f1100db60');
+    });
+    test('sidik dosen & mahasiswa berbeda dan berformat benar', () {
+      expect(kHashDosen, isNot(kHashMahasiswa));
+      expect(RegExp(r'^[0-9a-f]{64}$').hasMatch(kHashDosen), isTrue);
+      expect(RegExp(r'^[0-9a-f]{64}$').hasMatch(kHashMahasiswa), isTrue);
+    });
+    test('kode kosong / acak ditolak', () {
+      expect(checkAccess(Role.dosen, ''), isFalse);
+      expect(checkAccess(Role.mahasiswa, 'contoh123'), isFalse);
+    });
+    test('akun dosen', () {
+      expect(Student.dosen.isDosen, isTrue);
+      expect(Student.dosen.initials, 'KS');
+      expect(Student.dosen.firstName, 'Kak Sony');
+    });
+    test('area dosen berisi tautan https', () {
+      for (final m in areaDosen.children) {
+        expect(m.url!.startsWith('https://'), isTrue);
+      }
+    });
+  });
+
   group('pengumuman', () {
     test('JSON diurutkan terbaru di atas; data rusak dilewati; url hanya https', () {
       final n = parseNews({

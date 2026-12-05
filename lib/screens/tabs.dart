@@ -53,6 +53,10 @@ class BerandaTab extends StatelessWidget {
           child: Text('${_greeting(DateTime.now())}, ${s?.firstName ?? 'Mahasiswa'}! Siap belajar hari ini?',
               style: const TextStyle(color: kNavy, fontWeight: FontWeight.w700)),
         )),
+        if (s?.isDosen ?? false) ...[
+          step(_WideCard(m: areaDosen, onTap: () => openMenu(context, areaDosen))),
+          const SizedBox(height: 16),
+        ],
         step(const _KuliahCard()),
         const SizedBox(height: 16),
         step(const _FavoritCard()),
@@ -577,9 +581,14 @@ class DosenTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final dosen = Session.instance.student?.isDosen ?? false;
     return ListView(padding: insets, children: [
       const FadeSlideIn(child: ProfileCard()),
       const SizedBox(height: 16),
+      if (dosen) ...[
+        const FadeSlideIn(child: MenuTile(m: areaDosen)),
+        const SizedBox(height: 10),
+      ],
       for (var i = 0; i < _menu.length; i++)
         FadeSlideIn(
           delay: Duration(milliseconds: 50 * (i + 1)),

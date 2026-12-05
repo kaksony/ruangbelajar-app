@@ -214,6 +214,18 @@ const works = M('My Works', sub: 'Silakan disesuaikan kebutuhan Anda', icon: Ico
   bimbingan,
 ]);
 
+/// Khusus akun Dosen: pintu masuk halaman kelola/admin yang ada di web.
+const areaDosen = M('Area Dosen', sub: 'Kelola ujian, presensi, materi & game', icon: Icons.admin_panel_settings_rounded, color: kNavy, children: [
+  M('Dashboard Ujian', sub: 'Kelola soal & hasil ujian CAT', icon: Icons.dashboard_customize_rounded, color: kPurple, url: '$kUjian/dashboard.php'),
+  M('Live Score CAT', sub: 'Pantau skor mahasiswa', icon: Icons.leaderboard_rounded, color: kGold, url: '$kUjian/live_score.php'),
+  M('Kelola Kelas Tutor', sub: 'Login Tutor · Presensi Tuton', icon: Icons.fact_check_rounded, color: kMint, url: '$kWeb/bimbingan/Presensi/presensi.php'),
+  M('AI Course — Login Dosen', sub: 'Kelola pelatihan Excel', icon: Icons.auto_awesome_rounded, color: kBlue, url: '$kWeb/bimbingan/AI_Course/login.php?next=index.php'),
+  M('Admin Arena', sub: 'Token login & soal ice breaking', icon: Icons.sports_esports_rounded, color: kCoral, url: '$kWeb/arena/icebreaking/admin/login.php'),
+  M('Pakta Integritas — Login', sub: 'Dosen / Ketua Kelas', icon: Icons.verified_user_rounded, color: kNavy, url: '$kWeb/pakta_integritas/login.php'),
+  M('Admin Mahasiswa Bandel', sub: 'Bintang kelas & video', icon: Icons.celebration_rounded, color: kGold, url: '$kWeb/bandel/index.php'),
+  M('Kelas Live (Host)', sub: 'Sony Meet', icon: Icons.videocam_rounded, color: kBlue, url: '$kWeb/sonymeet'),
+]);
+
 /// Sepuluh menu utama halaman depan web, urutan sama seperti di web.
 const webMenu = M('Semua Menu', sub: 'Sama seperti di web dosenmarsono.estate', icon: Icons.apps_rounded, children: [
   M('Are You Ready', sub: 'Arena ice breaking', icon: Icons.sports_esports_rounded, color: kCoral, children: [

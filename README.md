@@ -24,6 +24,18 @@ Halaman yang memakai PHP + database di hosting (presensi, ujian, upload tugas, g
 (WebView) — login di halaman itu tersimpan, unggah berkas tugas dari HP berfungsi, dan PDF/Google Docs/Instagram
 dibuka di aplikasi bawaan HP. Data akademik tetap di server yang sudah ada; tidak ada server baru.
 
+## Login: Mahasiswa & Dosen
+- **Mahasiswa**: NIM, nama, prodi, kelas + *kode akses mahasiswa*.
+- **Dosen**: *kode akses dosen* saja → muncul menu **Area Dosen** (dashboard ujian, live score, kelola kelas
+  tutor, AI Course, admin Arena, Pakta, admin Mahasiswa Bandel, host Kelas Live).
+- Kode akses tidak ditulis di kode (repo publik); yang disimpan hanya sidiknya di `lib/session.dart`.
+
+**Ganti kode akses** (PowerShell; ganti `KODEBARU`), lalu tempel hasilnya ke `kHashDosen` atau
+`kHashMahasiswa` di `lib/session.dart` dan push (sampai ke HP sebagai patch kecil):
+```powershell
+$b=[Text.Encoding]::UTF8.GetBytes("ruangbelajar:KODEBARU"); (([Security.Cryptography.SHA256]::Create().ComputeHash($b)) | % { $_.ToString('x2') }) -join ''
+```
+
 ## Pengumuman tanpa build ulang
 Unggah `server/pengumuman.json` ke hosting: **`https://dosenmarsono.estate/ruangbelajar/pengumuman.json`**.
 Tambah pengumuman = tambah item dengan `id` lebih besar. Ikon surat di aplikasi langsung bertitik merah.
