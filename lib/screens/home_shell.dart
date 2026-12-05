@@ -3,7 +3,8 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../glass.dart';
-import '../menu_data.dart';
+import '../layout.dart';
+import '../menu_store.dart';
 import '../session.dart';
 import '../theme.dart';
 import '../update.dart';
@@ -15,6 +16,7 @@ import 'welcome_page.dart';
 
 const kHeaderH = 74.0;
 const kNavH = 74.0;
+const kRailW = 84.0;
 
 class HomeShell extends StatefulWidget {
   const HomeShell({super.key});
@@ -74,7 +76,7 @@ class _HomeShellState extends State<HomeShell> {
               const Text('Presensi Cepat', style: TextStyle(fontSize: 21, fontWeight: FontWeight.w900, color: kNavy)),
               const Text('Pilih kelas yang sedang Anda ikuti', style: TextStyle(color: kMuted)),
               const SizedBox(height: 12),
-              for (final m in presensiCepat)
+              for (final m in MenuStore.instance.presensiCepat)
                 Padding(
                   padding: const EdgeInsets.only(bottom: 10),
                   child: Pressable(
@@ -94,8 +96,25 @@ class _HomeShellState extends State<HomeShell> {
 
   @override
   Widget build(BuildContext context) {
-    final pad = MediaQuery.of(context).padding;
-    final insets = EdgeInsets.fromLTRB(16, pad.top + kHeaderH + 6, 16, pad.bottom + kNavH + 40);
+    final pad = MediaQuery.paddingOf(context);
+    final width = MediaQuery.sizeOf(context).width;
+    // Layar lebar (tablet / HP miring): navigasi di samping kiri, isi di tengah.
+    final wide = width >= kWideBreakpoint;
+    final left = pad.left + (wide ? kRailW + 20 : 0);
+    final side = sidePad(width - left - pad.right);
+    final insets = EdgeInsets.fromLTRB(
+      left + side,
+      pad.top + kHeaderH + 6,
+      pad.right + side,
+      pad.bottom + (wide ? 24 : kNavH + 40),
+    );
+    return ListenableBuilder(
+      listenable: MenuStore.instance, // menu dari web berubah → tampilan ikut berubah
+      builder: (context, _) => _scaffold(pad, wide, insets),
+    );
+  }
+
+  Widget _scaffold(EdgeInsets pad, bool wide, EdgeInsets insets) {
     final tabs = [
       BerandaTab(insets: insets, onTab: _go),
       BelajarTab(insets: insets),
@@ -124,7 +143,16 @@ class _HomeShellState extends State<HomeShell> {
                   ),
                 ),
             Positioned(top: 0, left: 0, right: 0, child: _Header(onLogout: _logout)),
-            Positioned(left: 14, right: 14, bottom: pad.bottom + 10, child: _NavBar(tab: _tab, onTap: _go, onCenter: _presensi, items: _items)),
+            if (wide)
+              Positioned(
+                left: pad.left + 10,
+                top: pad.top + kHeaderH + 10,
+                bottom: pad.bottom + 10,
+                width: kRailW,
+                child: _NavRail(tab: _tab, onTap: _go, onCenter: _presensi, items: _items),
+              )
+            else
+              Positioned(left: 14, right: 14, bottom: pad.bottom + 10, child: _NavBar(tab: _tab, onTap: _go, onCenter: _presensi, items: _items)),
             UpdateIsland(onOpen: () => showSettingsSheet(context)),
           ]),
         ),
@@ -172,9 +200,12 @@ class _Header extends StatelessWidget {
               Text((s?.nama ?? 'Mahasiswa').toUpperCase(),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 16.5)),
+                  style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 16.5, height: 1.2)),
               Text(s?.isDosen ?? false ? 'Dosen · ITB Tuban  ›' : '${s?.nim ?? ''} · ${s?.kelas ?? ''}  ›',
-                  style: TextStyle(color: Colors.white.withValues(alpha: 0.92), fontWeight: FontWeight.w600, fontSize: 12.5)),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                      color: Colors.white.withValues(alpha: 0.92), fontWeight: FontWeight.w600, fontSize: 12.5, height: 1.2)),
             ]),
           ),
           ListenableBuilder(
@@ -286,8 +317,86 @@ class _NavBar extends StatelessWidget {
   }
 }
 
+/// Navigasi samping untuk layar lebar (tablet, HP miring, Chromebook).
+class _NavRail extends StatelessWidget {
+  const _NavRail({required this.tab, required this.onTap, required this.onCenter, required this.items});
+  final int tab;
+  final ValueChanged<int> onTap;
+  final VoidCallback onCenter;
+  final List<(IconData, String)> items;
+
+  @override
+  Widget build(BuildContext context) {
+    Widget item(int i) {
+      final sel = tab == i;
+      return Pressable(
+        onTap: () => onTap(i),
+        child: Tooltip(
+          message: items[i].$2,
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 280),
+            curve: Curves.easeOutCubic,
+            margin: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+            padding: const EdgeInsets.symmetric(vertical: 8),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(20),
+              color: sel ? Colors.white.withValues(alpha: 0.75) : Colors.transparent,
+              border: Border.all(color: sel ? Colors.white : Colors.transparent),
+            ),
+            child: Column(children: [
+              Icon(items[i].$1, color: sel ? kBlue : kNavy.withValues(alpha: 0.65), size: 25),
+              const SizedBox(height: 2),
+              Text(items[i].$2,
+                  style: TextStyle(
+                      fontSize: 11,
+                      fontWeight: sel ? FontWeight.w800 : FontWeight.w600,
+                      color: sel ? kBlue : kNavy.withValues(alpha: 0.7))),
+            ]),
+          ),
+        ),
+      );
+    }
+
+    return Glass(
+      blur: true,
+      radius: 32,
+      opacity: 0.55,
+      padding: const EdgeInsets.symmetric(vertical: 10),
+      child: SingleChildScrollView(
+        child: Column(children: [
+          Pressable(
+            onTap: onCenter,
+            child: Column(children: [
+              Container(
+                key: const Key('presensi-button'),
+                width: 56,
+                height: 56,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  gradient: const LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [Color(0xFF5B9DFF), kBlue, kNavy],
+                  ),
+                  border: Border.all(color: Colors.white, width: 3),
+                ),
+                child: const Icon(Icons.qr_code_scanner_rounded, color: Colors.white, size: 26),
+              ),
+              const SizedBox(height: 2),
+              const Text('Presensi', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w900, color: kNavy)),
+            ]),
+          ),
+          const SizedBox(height: 8),
+          for (var i = 0; i < items.length; i++) item(i),
+        ]),
+      ),
+    );
+  }
+}
+
 /// Dipakai main.dart untuk memeriksa pembaruan saat aplikasi kembali dibuka.
 void onAppResumed() {
   UpdateController.instance.onResume();
   NewsController.instance.refresh();
+  MenuStore.instance.refresh();
 }

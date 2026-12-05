@@ -4,6 +4,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:ruangbelajar/glass.dart';
 import 'package:ruangbelajar/main.dart';
 import 'package:ruangbelajar/menu_data.dart';
+import 'package:ruangbelajar/screens/home_shell.dart';
+import 'package:ruangbelajar/theme.dart';
 import 'package:ruangbelajar/screens/web_page.dart';
 import 'package:ruangbelajar/session.dart';
 import 'package:ruangbelajar/update.dart';
@@ -182,4 +184,23 @@ void main() {
     expect(find.byType(LiquidBackground), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
   });
+
+  // Responsif: HP tegak, HP miring, tablet — tanpa garis kuning-hitam (overflow).
+  for (final size in const [Size(360, 780), Size(780, 360), Size(1280, 800)]) {
+    testWidgets('beranda tampil rapi di layar ${size.width.toInt()}x${size.height.toInt()}', (tester) async {
+      SharedPreferences.setMockInitialValues({});
+      UpdateController.instance =
+          UpdateController(fetch: () async => null, version: () async => '1.0.1', sideload: () async => false);
+      await Session.instance.login(const Student(nim: '2301234', nama: 'Budi Santoso', prodi: 'MR', kelas: 'MR-A'));
+      tester.view.physicalSize = size;
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(MaterialApp(theme: buildTheme(), home: const HomeShell()));
+      await tester.pump(const Duration(seconds: 2));
+      expect(find.byKey(const Key('presensi-button')), findsOneWidget);
+      expect(find.text('Ruang Kuliah'), findsOneWidget);
+      await tester.pumpWidget(const SizedBox());
+      await Session.instance.logout();
+    });
+  }
 }

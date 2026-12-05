@@ -3,6 +3,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
+import 'menu_store.dart';
 import 'screens/home_shell.dart';
 import 'screens/welcome_page.dart';
 import 'session.dart';
@@ -23,6 +24,7 @@ Future<void> main() async {
   runApp(const RuangBelajarApp());
   UpdateController.instance.check(); // cek update firmware begitu aplikasi dibuka
   NewsController.instance.refresh();
+  MenuStore.instance.load(); // menu tersimpan dulu, lalu yang terbaru dari web
 }
 
 class RuangBelajarApp extends StatefulWidget {

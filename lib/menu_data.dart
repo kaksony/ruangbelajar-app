@@ -256,6 +256,18 @@ const presensiCepat = <M>[
   M('Absensi AI Course', sub: 'Hadir · Izin · Pindah Class', icon: Icons.auto_awesome_rounded, color: kPurple, url: '$kWeb/bimbingan/AI_Course/absensi.php'),
 ];
 
+/// Kotak besar di tab Belajar.
+const belajarGrid = <M>[bahanAjar, tugas, ujian, aiCourse, semesterPendek, bimbingan, presensi, zoom];
+
+/// Daftar menu di tab Dosen.
+const profilDosen = <M>[
+  M('About Me', sub: 'Keahlian, minat riset & skills', icon: Icons.person_rounded, color: kMint, route: 'about'),
+  M('History', sub: 'Pendidikan & pengalaman', icon: Icons.history_edu_rounded, color: kGold, route: 'history'),
+  works,
+  M('Reflection', sub: 'Kata mahasiswa', icon: Icons.format_quote_rounded, color: kPurple, route: 'reflection'),
+  M('Kontak', sub: 'Email & Instagram', icon: Icons.mail_rounded, color: kCoral, route: 'contact'),
+];
+
 /// Kata mutiara dari halaman depan web (banner "Spesial Untuk Anda").
 const motto = ['JAGALAH PIKIRANMU', 'JAGALAH LISANMU', 'JAGALAH HATIMU'];
 

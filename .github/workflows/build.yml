@@ -5,9 +5,9 @@ name: Build Ruang Belajar
 #   release  = APK baru (puluhan MB). Wajib bila plugin/izin/ci/aset/versi Flutter berubah.
 #   playstore= berkas .aab untuk diunggah ke Google Play Console (setelah akun developer terverifikasi).
 # Bila rilis GitHub terakhir belum dibuat lewat Shorebird, mode patch otomatis berubah menjadi release.
+# Build utama dilakukan di LAPTOP (lebih cepat, lihat README "Build di laptop").
+# GitHub = backup kode + tempat unduh APK. Workflow ini hanya cadangan, dijalankan manual.
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
     inputs:
       mode:

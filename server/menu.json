@@ -1,0 +1,870 @@
+{
+  "version": 1,
+  "sections": {
+    "presensi": {
+      "title": "Absensi Kelas",
+      "sub": "Portal Akademik & Presensi Tuton",
+      "icon": "how_to_reg",
+      "color": "mint",
+      "children": [
+        {
+          "title": "Cek Kehadiran Mahasiswa",
+          "sub": "Cari presensi dengan Nama, NIM & Periode",
+          "icon": "fact_check",
+          "color": "mint",
+          "url": "https://dosenmarsono.estate/bimbingan/Presensi/presensi.php"
+        },
+        {
+          "title": "Contoh Proposal",
+          "sub": "Format .docx · analisis SEM-PLS",
+          "icon": "description",
+          "color": "blue",
+          "url": "https://docs.google.com/document/d/1VorIYcnxz87BaR4E3Zj_4cXoB8PKngwHlbkK9B32-9g/edit?usp=drive_web"
+        },
+        {
+          "title": "Bagan Logika",
+          "sub": "Diagram keputusan topik penelitian",
+          "icon": "account_tree",
+          "color": "purple",
+          "url": "https://docs.google.com/document/d/1-09yMfkZE8b0KdLITcAmVheOq8dv9QTz6hIKsexfeWY/edit?usp=drive_web"
+        },
+        {
+          "title": "Bank Kuesioner",
+          "sub": "Indikator kuesioner",
+          "icon": "quiz",
+          "color": "gold",
+          "soon": true
+        },
+        {
+          "title": "Panduan Parafrase",
+          "sub": "Tips lolos Turnitin",
+          "icon": "spellcheck",
+          "color": "coral",
+          "soon": true
+        }
+      ]
+    },
+    "bahanAjar": {
+      "title": "Bahan Ajar",
+      "sub": "Pusat materi & dokumen perkuliahan",
+      "icon": "menu_book",
+      "color": "blue",
+      "children": [
+        {
+          "title": "Ganjil 2026/2027",
+          "sub": "TA aktif",
+          "icon": "calendar_month",
+          "color": "blue",
+          "tag": "AKTIF",
+          "children": [
+            {
+              "title": "Dasar Pemasaran",
+              "icon": "campaign",
+              "color": "blue",
+              "url": "https://dosenmarsono.estate/bimbingan/kelola_materi.php?matkul=dasar-pemasaran",
+              "tag": "NEW"
+            },
+            {
+              "title": "Manajemen Merek & Inovasi Produk",
+              "icon": "lightbulb",
+              "color": "gold",
+              "url": "https://dosenmarsono.estate/bimbingan/kelola_materi.php?matkul=merk-inovasi",
+              "tag": "NEW"
+            },
+            {
+              "title": "Business Forecasting",
+              "icon": "query_stats",
+              "color": "purple",
+              "url": "https://dosenmarsono.estate/bimbingan/kelola_materi.php?matkul=business-forecasting"
+            },
+            {
+              "title": "Manajemen Operasional Toko",
+              "icon": "storefront",
+              "color": "mint",
+              "url": "https://dosenmarsono.estate/bimbingan/kelola_materi.php?matkul=operasional-toko"
+            }
+          ]
+        },
+        {
+          "title": "Genap 2026/2027",
+          "sub": "Semester genap",
+          "icon": "event_note",
+          "color": "purple",
+          "children": [
+            {
+              "title": "Hubungan Pemasok",
+              "icon": "handshake",
+              "color": "coral",
+              "url": "https://dosenmarsono.estate/bimbingan/kelola_materi.php?matkul=hubungan-pemasok",
+              "tag": "TRENDING"
+            },
+            {
+              "title": "Sistem Manajemen Persediaan",
+              "icon": "inventory_2",
+              "color": "blue",
+              "url": "https://dosenmarsono.estate/bimbingan/kelola_materi.php?matkul=sm-persediaan"
+            },
+            {
+              "title": "Manajemen Investasi & Portofolio",
+              "icon": "pie_chart",
+              "color": "gold",
+              "url": "https://dosenmarsono.estate/bimbingan/kelola_materi.php?matkul=mi-portofolio"
+            },
+            {
+              "title": "Layanan Prima",
+              "icon": "volunteer_activism",
+              "color": "mint",
+              "url": "https://dosenmarsono.estate/bimbingan/kelola_materi.php?matkul=layanan-prima"
+            }
+          ]
+        },
+        {
+          "title": "Penelitian",
+          "sub": "Referensi, template & artikel",
+          "icon": "science",
+          "color": "mint",
+          "children": [
+            {
+              "title": "Referensi Judul Penelitian",
+              "icon": "title",
+              "color": "blue",
+              "url": "https://dosenmarsono.estate/bimbingan/kelola_materi.php?matkul=referensi-judul"
+            },
+            {
+              "title": "Template Jurnal",
+              "icon": "article",
+              "color": "purple",
+              "url": "https://dosenmarsono.estate/bimbingan/kelola_materi.php?matkul=template-jurnal"
+            },
+            {
+              "title": "Artikel Hubungan Pemasok",
+              "icon": "feed",
+              "color": "coral",
+              "url": "https://dosenmarsono.estate/bimbingan/kelola_materi.php?matkul=artikel-hub-pemasok",
+              "tag": "HOT"
+            },
+            {
+              "title": "Artikel SMP",
+              "icon": "feed",
+              "color": "mint",
+              "url": "https://dosenmarsono.estate/bimbingan/kelola_materi.php?matkul=artikel-smp"
+            },
+            {
+              "title": "Artikel MIP",
+              "icon": "feed",
+              "color": "gold",
+              "url": "https://dosenmarsono.estate/bimbingan/kelola_materi.php?matkul=artikel-mip"
+            }
+          ]
+        },
+        {
+          "title": "Projek & Program",
+          "icon": "rocket_launch",
+          "color": "gold",
+          "children": [
+            {
+              "title": "Certification Supplier",
+              "icon": "verified",
+              "color": "mint",
+              "tag": "NEW",
+              "soon": true
+            },
+            {
+              "title": "Magang Berdampak",
+              "icon": "work",
+              "color": "blue",
+              "soon": true
+            },
+            {
+              "title": "Studi Kasus 1 (M. Ritel)",
+              "icon": "cases",
+              "color": "purple",
+              "soon": true
+            },
+            {
+              "title": "Makalah Kelompok",
+              "icon": "groups",
+              "color": "coral",
+              "tag": "HOT",
+              "soon": true
+            },
+            {
+              "title": "Projek Akhir 5",
+              "icon": "flag",
+              "color": "gold",
+              "soon": true
+            }
+          ]
+        },
+        {
+          "title": "TTD Kak Sony",
+          "icon": "draw",
+          "color": "coral",
+          "children": [
+            {
+              "title": "Semester 5",
+              "icon": "draw",
+              "color": "mint",
+              "tag": "NEW",
+              "soon": true
+            },
+            {
+              "title": "Semester 3",
+              "icon": "draw",
+              "color": "coral",
+              "tag": "HOT",
+              "soon": true
+            },
+            {
+              "title": "P 4",
+              "icon": "draw",
+              "color": "purple",
+              "tag": "TRENDING",
+              "soon": true
+            },
+            {
+              "title": "P 5",
+              "icon": "draw",
+              "color": "blue",
+              "soon": true
+            },
+            {
+              "title": "P 6",
+              "icon": "draw",
+              "color": "coral",
+              "tag": "HOT",
+              "soon": true
+            }
+          ]
+        },
+        {
+          "title": "Arsip 2024/2025",
+          "icon": "inventory",
+          "color": "muted",
+          "children": [
+            {
+              "title": "Materi Manajemen Lama",
+              "icon": "archive",
+              "color": "muted",
+              "tag": "ARSIP",
+              "soon": true
+            },
+            {
+              "title": "Pengantar Bisnis 2024",
+              "icon": "archive",
+              "color": "muted",
+              "tag": "ARSIP",
+              "soon": true
+            },
+            {
+              "title": "Data Praktikum Lama",
+              "icon": "archive",
+              "color": "muted",
+              "tag": "ARSIP",
+              "soon": true
+            }
+          ]
+        }
+      ]
+    },
+    "tugas": {
+      "title": "Tugas",
+      "sub": "Tugas kelas, upload & pengumpulan",
+      "icon": "assignment",
+      "color": "coral",
+      "children": [
+        {
+          "title": "Blog Tugas Kelas",
+          "sub": "Daftar tugas per kelas & aturan pengiriman",
+          "icon": "web",
+          "color": "coral",
+          "url": "https://dosenmarsono3.blogspot.com/"
+        },
+        {
+          "title": "Tugas Semester Pendek",
+          "sub": "Tugas Analisis Kasus (PDF)",
+          "icon": "assignment_late",
+          "color": "gold",
+          "url": "https://dosenmarsono.estate/sp/Tugas/tugas_terpadu.php"
+        },
+        {
+          "title": "Upload Tugas Terpadu",
+          "sub": "Unggah, riwayat, status nilai & catatan dosen",
+          "icon": "cloud_upload",
+          "color": "blue",
+          "url": "https://dosenmarsono.estate/sp/upload_mahasiswa/upload_terpadu.php"
+        },
+        {
+          "title": "Pengumpulan Laporan Bimbingan",
+          "sub": "Draf tugas akhir / dokumen pendukung",
+          "icon": "drive_folder_upload",
+          "color": "mint",
+          "url": "https://dosenmarsono.estate/bimbingan/laporan/laporan_bimbingan.php"
+        }
+      ]
+    },
+    "ujian": {
+      "title": "Ujian Class",
+      "sub": "Kuis, UTS/UAS, Matrikulasi & nilai",
+      "icon": "edit_note",
+      "color": "purple",
+      "children": [
+        {
+          "title": "Mata Kuliah Umum",
+          "sub": "Kuis, UTS/UAS & Matrikulasi seluruh mata kuliah",
+          "icon": "quiz",
+          "color": "purple",
+          "url": "https://kelaskaksony.dosenmarsono.estate/login.php"
+        },
+        {
+          "title": "Business Forecasting",
+          "sub": "Studi kasus hitungan · soal beda tiap mahasiswa",
+          "icon": "functions",
+          "color": "blue",
+          "url": "https://kelaskaksony.dosenmarsono.estate/bf/bf/bf_login.php"
+        },
+        {
+          "title": "Dashboard Nilai (Live Score)",
+          "sub": "Leaderboard CAT · Panggung Juara",
+          "icon": "emoji_events",
+          "color": "gold",
+          "url": "https://kelaskaksony.dosenmarsono.estate/live_score.php"
+        }
+      ]
+    },
+    "liveScore": {
+      "title": "Nilai Live",
+      "sub": "Leaderboard CAT",
+      "icon": "leaderboard",
+      "color": "gold",
+      "url": "https://kelaskaksony.dosenmarsono.estate/live_score.php"
+    },
+    "aiCourse": {
+      "title": "AI Course",
+      "sub": "Pelatihan Excel · ITB Tuban",
+      "icon": "auto_awesome",
+      "color": "purple",
+      "children": [
+        {
+          "title": "Beranda AI Course",
+          "icon": "home",
+          "color": "purple",
+          "url": "https://dosenmarsono.estate/bimbingan/AI_Course/index.php"
+        },
+        {
+          "title": "Materi Pelatihan",
+          "sub": "Baca & unduh materi serta lembar latihan",
+          "icon": "menu_book",
+          "color": "blue",
+          "url": "https://dosenmarsono.estate/bimbingan/AI_Course/materi.php"
+        },
+        {
+          "title": "Absensi Class",
+          "sub": "Hadir · Absen · Izin · Pindah Class",
+          "icon": "how_to_reg",
+          "color": "mint",
+          "url": "https://dosenmarsono.estate/bimbingan/AI_Course/absensi.php"
+        },
+        {
+          "title": "Rumus Excel",
+          "sub": "Butuh kata sandi dari Kak Sony",
+          "icon": "functions",
+          "color": "gold",
+          "url": "https://dosenmarsono.estate/bimbingan/AI_Course/rumus.php"
+        },
+        {
+          "title": "Laporan Monitoring",
+          "sub": "Kuesioner evaluasi pelatihan",
+          "icon": "monitor_heart",
+          "color": "coral",
+          "url": "https://dosenmarsono.estate/bimbingan/AI_Course/monitoring.php"
+        }
+      ]
+    },
+    "semesterPendek": {
+      "title": "Semester Pendek",
+      "sub": "Presensi, materi, tugas & nilai SP",
+      "icon": "timer",
+      "color": "gold",
+      "children": [
+        {
+          "title": "Presensi Kehadiran",
+          "sub": "Wajib hadir sebelum materi terbuka",
+          "icon": "how_to_reg",
+          "color": "mint",
+          "url": "https://dosenmarsono.estate/sp/index.php#presensi"
+        },
+        {
+          "title": "Materi Perkuliahan",
+          "icon": "slideshow",
+          "color": "blue",
+          "url": "https://dosenmarsono.estate/sp/index.php#materi"
+        },
+        {
+          "title": "Halaman Tugas",
+          "icon": "assignment",
+          "color": "coral",
+          "url": "https://dosenmarsono.estate/sp/Tugas/tugas_terpadu.php"
+        },
+        {
+          "title": "Upload Terpadu",
+          "icon": "cloud_upload",
+          "color": "purple",
+          "url": "https://dosenmarsono.estate/sp/upload_mahasiswa/upload_terpadu.php"
+        },
+        {
+          "title": "Rekap Nilai Sementara",
+          "icon": "grading",
+          "color": "gold",
+          "url": "https://dosenmarsono.estate/sp/index.php#rekap"
+        }
+      ]
+    },
+    "bimbingan": {
+      "title": "Bimbingan Projek",
+      "sub": "KRS, template TA & pengumpulan",
+      "icon": "school",
+      "color": "mint",
+      "children": [
+        {
+          "title": "File Bimbingan (KRS)",
+          "sub": "Cari & unduh lembar KRS",
+          "icon": "folder_shared",
+          "color": "blue",
+          "url": "https://dosenmarsono.estate/bimbingan/bimbingan_krs.php"
+        },
+        {
+          "title": "Template Proposal & Laporan TA",
+          "sub": "Outline proposal tugas akhir",
+          "icon": "description",
+          "color": "purple",
+          "url": "https://dosenmarsono.estate/bimbingan/laporan%20TA/login.php"
+        },
+        {
+          "title": "Pengumpulan",
+          "sub": "Draf TA / dokumen yang disetujui pembimbing",
+          "icon": "drive_folder_upload",
+          "color": "mint",
+          "url": "https://dosenmarsono.estate/bimbingan/laporan/laporan_bimbingan.php"
+        }
+      ]
+    },
+    "zoom": {
+      "title": "Kelas Live",
+      "sub": "Sony Meet (Zoom kelas)",
+      "icon": "videocam",
+      "color": "blue",
+      "url": "https://dosenmarsono.estate/sonymeet"
+    },
+    "layanan": {
+      "title": "Layanan Akademik",
+      "sub": "Silakan dipilih sesuai kebutuhan Anda",
+      "icon": "apps",
+      "color": "blue",
+      "children": [
+        {
+          "ref": "presensi"
+        },
+        {
+          "ref": "bahanAjar"
+        },
+        {
+          "ref": "tugas"
+        },
+        {
+          "ref": "aiCourse"
+        },
+        {
+          "ref": "zoom"
+        }
+      ]
+    },
+    "arena": {
+      "title": "Arena Ice Breaking",
+      "sub": "ARE YOU READY? Game belajar seru",
+      "icon": "sports_esports",
+      "color": "coral",
+      "children": [
+        {
+          "title": "Panjat Pinang & Tarik Tambang",
+          "sub": "Adu cepat menjawab soal matematika",
+          "icon": "calculate",
+          "color": "coral",
+          "url": "https://dosenmarsono.estate/arena/icebreaking/index.php"
+        },
+        {
+          "title": "Dayung Sampan",
+          "sub": "Berpasangan · sinkronisasi angka",
+          "icon": "rowing",
+          "color": "blue",
+          "url": "https://dosenmarsono.estate/arena/dayung/index.php"
+        },
+        {
+          "title": "Rangkai Kata",
+          "sub": "Berpasangan · susun kata bahasa Inggris",
+          "icon": "abc",
+          "color": "mint",
+          "url": "https://dosenmarsono.estate/arena/kata/index.php"
+        },
+        {
+          "title": "Leaderboard Ice Breaking",
+          "icon": "emoji_events",
+          "color": "gold",
+          "url": "https://dosenmarsono.estate/arena/icebreaking/leaderboard.php"
+        },
+        {
+          "title": "Menu 4",
+          "sub": "Game baru",
+          "icon": "casino",
+          "color": "purple",
+          "soon": true
+        }
+      ]
+    },
+    "pakta": {
+      "title": "Pakta Integritas",
+      "sub": "Arsip pakta integritas ITB Tuban",
+      "icon": "verified_user",
+      "color": "navy",
+      "children": [
+        {
+          "title": "Arsip Pakta Integritas",
+          "sub": "PDF & foto kelas per rombel",
+          "icon": "picture_as_pdf",
+          "color": "coral",
+          "url": "https://dosenmarsono.estate/pakta_integritas/index.php"
+        },
+        {
+          "title": "Login Dosen / Ketua Kelas",
+          "sub": "NIM / NIDN & password",
+          "icon": "login",
+          "color": "blue",
+          "url": "https://dosenmarsono.estate/pakta_integritas/login.php"
+        }
+      ]
+    },
+    "bandel": {
+      "title": "Mahasiswa Bandel",
+      "sub": "Hiburan · Bintang Kelas Hari Ini",
+      "icon": "celebration",
+      "color": "gold",
+      "url": "https://dosenmarsono.estate/bandel/index.php"
+    },
+    "works": {
+      "title": "My Works",
+      "sub": "Silakan disesuaikan kebutuhan Anda",
+      "icon": "work_history",
+      "color": "purple",
+      "children": [
+        {
+          "ref": "semesterPendek"
+        },
+        {
+          "title": "Mengajar",
+          "sub": "Layanan akademik",
+          "icon": "co_present",
+          "color": "blue",
+          "children": [
+            {
+              "ref": "presensi"
+            },
+            {
+              "ref": "bahanAjar"
+            },
+            {
+              "ref": "tugas"
+            },
+            {
+              "ref": "aiCourse"
+            },
+            {
+              "ref": "zoom"
+            }
+          ]
+        },
+        {
+          "title": "Penelitian / Publikasi",
+          "sub": "Google Scholar",
+          "icon": "biotech",
+          "color": "mint",
+          "url": "https://scholar.google.com/citations?view_op=list_works&hl=id&user=FksDktoAAAAJ"
+        },
+        {
+          "title": "Pengabdian Masyarakat",
+          "sub": "Google Scholar",
+          "icon": "diversity_3",
+          "color": "gold",
+          "url": "https://scholar.google.com/citations?view_op=list_works&hl=id&user=FksDktoAAAAJ"
+        },
+        {
+          "ref": "bimbingan"
+        }
+      ]
+    },
+    "areaDosen": {
+      "title": "Area Dosen",
+      "sub": "Kelola ujian, presensi, materi & game",
+      "icon": "admin_panel_settings",
+      "color": "navy",
+      "children": [
+        {
+          "title": "Dashboard Ujian",
+          "sub": "Kelola soal & hasil ujian CAT",
+          "icon": "dashboard_customize",
+          "color": "purple",
+          "url": "https://kelaskaksony.dosenmarsono.estate/dashboard.php"
+        },
+        {
+          "title": "Live Score CAT",
+          "sub": "Pantau skor mahasiswa",
+          "icon": "leaderboard",
+          "color": "gold",
+          "url": "https://kelaskaksony.dosenmarsono.estate/live_score.php"
+        },
+        {
+          "title": "Kelola Kelas Tutor",
+          "sub": "Login Tutor · Presensi Tuton",
+          "icon": "fact_check",
+          "color": "mint",
+          "url": "https://dosenmarsono.estate/bimbingan/Presensi/presensi.php"
+        },
+        {
+          "title": "AI Course — Login Dosen",
+          "sub": "Kelola pelatihan Excel",
+          "icon": "auto_awesome",
+          "color": "blue",
+          "url": "https://dosenmarsono.estate/bimbingan/AI_Course/login.php?next=index.php"
+        },
+        {
+          "title": "Admin Arena",
+          "sub": "Token login & soal ice breaking",
+          "icon": "sports_esports",
+          "color": "coral",
+          "url": "https://dosenmarsono.estate/arena/icebreaking/admin/login.php"
+        },
+        {
+          "title": "Pakta Integritas — Login",
+          "sub": "Dosen / Ketua Kelas",
+          "icon": "verified_user",
+          "color": "navy",
+          "url": "https://dosenmarsono.estate/pakta_integritas/login.php"
+        },
+        {
+          "title": "Admin Mahasiswa Bandel",
+          "sub": "Bintang kelas & video",
+          "icon": "celebration",
+          "color": "gold",
+          "url": "https://dosenmarsono.estate/bandel/index.php"
+        },
+        {
+          "title": "Kelas Live (Host)",
+          "sub": "Sony Meet",
+          "icon": "videocam",
+          "color": "blue",
+          "url": "https://dosenmarsono.estate/sonymeet"
+        }
+      ]
+    },
+    "webMenu": {
+      "title": "Semua Menu",
+      "sub": "Sama seperti di web dosenmarsono.estate",
+      "icon": "apps",
+      "color": "blue",
+      "children": [
+        {
+          "title": "Are You Ready",
+          "sub": "Arena ice breaking",
+          "icon": "sports_esports",
+          "color": "coral",
+          "children": [
+            {
+              "title": "Panjat Pinang & Tarik Tambang",
+              "icon": "calculate",
+              "color": "coral",
+              "url": "https://dosenmarsono.estate/arena/icebreaking/index.php"
+            },
+            {
+              "title": "Dayung Sampan",
+              "icon": "rowing",
+              "color": "blue",
+              "url": "https://dosenmarsono.estate/arena/dayung/index.php"
+            },
+            {
+              "title": "Rangkai Kata",
+              "icon": "abc",
+              "color": "mint",
+              "url": "https://dosenmarsono.estate/arena/kata/index.php"
+            },
+            {
+              "title": "Menu 4",
+              "icon": "casino",
+              "color": "purple",
+              "soon": true
+            }
+          ]
+        },
+        {
+          "title": "My Home",
+          "sub": "Profil dosen",
+          "icon": "home",
+          "color": "blue",
+          "route": "profil"
+        },
+        {
+          "title": "About Me",
+          "sub": "Keahlian & minat riset",
+          "icon": "person",
+          "color": "mint",
+          "route": "about"
+        },
+        {
+          "ref": "pakta"
+        },
+        {
+          "ref": "layanan"
+        },
+        {
+          "title": "History",
+          "sub": "Pendidikan & pengalaman",
+          "icon": "history_edu",
+          "color": "gold",
+          "route": "history"
+        },
+        {
+          "ref": "works"
+        },
+        {
+          "ref": "bandel"
+        },
+        {
+          "title": "Reflection",
+          "sub": "Kata mahasiswa",
+          "icon": "format_quote",
+          "color": "purple",
+          "route": "reflection"
+        },
+        {
+          "ref": "ujian"
+        },
+        {
+          "title": "Kontak",
+          "sub": "Email & Instagram",
+          "icon": "mail",
+          "color": "coral",
+          "route": "contact"
+        }
+      ]
+    },
+    "favorit": [
+      {
+        "ref": "presensi"
+      },
+      {
+        "ref": "bahanAjar"
+      },
+      {
+        "ref": "tugas"
+      },
+      {
+        "ref": "ujian"
+      },
+      {
+        "ref": "liveScore"
+      },
+      {
+        "ref": "aiCourse"
+      },
+      {
+        "ref": "semesterPendek"
+      },
+      {
+        "ref": "bimbingan"
+      },
+      {
+        "ref": "zoom"
+      }
+    ],
+    "presensiCepat": [
+      {
+        "title": "Presensi Tuton",
+        "sub": "Portal Akademik & Presensi",
+        "icon": "fact_check",
+        "color": "mint",
+        "url": "https://dosenmarsono.estate/bimbingan/Presensi/presensi.php"
+      },
+      {
+        "title": "Presensi Semester Pendek",
+        "sub": "Hadir sekarang",
+        "icon": "timer",
+        "color": "gold",
+        "url": "https://dosenmarsono.estate/sp/index.php#presensi"
+      },
+      {
+        "title": "Absensi AI Course",
+        "sub": "Hadir · Izin · Pindah Class",
+        "icon": "auto_awesome",
+        "color": "purple",
+        "url": "https://dosenmarsono.estate/bimbingan/AI_Course/absensi.php"
+      }
+    ],
+    "belajar": [
+      {
+        "ref": "bahanAjar"
+      },
+      {
+        "ref": "tugas"
+      },
+      {
+        "ref": "ujian"
+      },
+      {
+        "ref": "aiCourse"
+      },
+      {
+        "ref": "semesterPendek"
+      },
+      {
+        "ref": "bimbingan"
+      },
+      {
+        "ref": "presensi"
+      },
+      {
+        "ref": "zoom"
+      }
+    ],
+    "profilDosen": [
+      {
+        "title": "About Me",
+        "sub": "Keahlian, minat riset & skills",
+        "icon": "person",
+        "color": "mint",
+        "route": "about"
+      },
+      {
+        "title": "History",
+        "sub": "Pendidikan & pengalaman",
+        "icon": "history_edu",
+        "color": "gold",
+        "route": "history"
+      },
+      {
+        "ref": "works"
+      },
+      {
+        "title": "Reflection",
+        "sub": "Kata mahasiswa",
+        "icon": "format_quote",
+        "color": "purple",
+        "route": "reflection"
+      },
+      {
+        "title": "Kontak",
+        "sub": "Email & Instagram",
+        "icon": "mail",
+        "color": "coral",
+        "route": "contact"
+      }
+    ]
+  }
+}

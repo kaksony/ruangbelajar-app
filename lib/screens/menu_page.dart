@@ -2,6 +2,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../glass.dart';
+import '../layout.dart';
 import '../menu_data.dart';
 import '../theme.dart';
 import 'dosen_pages.dart';
@@ -77,21 +78,20 @@ class MenuPage extends StatelessWidget {
     return Scaffold(
       body: LiquidBackground(
         child: Stack(children: [
-          ListView(
-            padding: EdgeInsets.fromLTRB(16, top + 76, 16, 32),
-            children: [
-              FadeSlideIn(child: _Hero(menu: menu)),
-              const SizedBox(height: 16),
-              for (var i = 0; i < menu.children.length; i++)
-                FadeSlideIn(
-                  delay: Duration(milliseconds: 40 * i),
-                  child: Padding(
-                    padding: const EdgeInsets.only(bottom: 10),
-                    child: MenuTile(m: menu.children[i]),
-                  ),
-                ),
-            ],
-          ),
+          LayoutBuilder(builder: (context, c) {
+            final side = sidePad(c.maxWidth);
+            return ListView(
+              padding: EdgeInsets.fromLTRB(side, top + 76, side, 32),
+              children: [
+                FadeSlideIn(child: _Hero(menu: menu)),
+                const SizedBox(height: 16),
+                AdaptiveTiles(children: [
+                  for (var i = 0; i < menu.children.length; i++)
+                    FadeSlideIn(delay: Duration(milliseconds: 40 * i), child: MenuTile(m: menu.children[i])),
+                ]),
+              ],
+            );
+          }),
           Positioned(top: 0, left: 0, right: 0, child: GlassTopBar(title: menu.title, subtitle: menu.sub)),
         ]),
       ),

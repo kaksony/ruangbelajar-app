@@ -4,7 +4,9 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 
 import '../glass.dart';
+import '../layout.dart';
 import '../menu_data.dart';
+import '../menu_store.dart';
 import '../session.dart';
 import '../theme.dart';
 import 'dosen_pages.dart';
@@ -43,6 +45,7 @@ class BerandaTab extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = Session.instance.student;
+    final mn = MenuStore.instance;
     var i = 0;
     Widget step(Widget w) => FadeSlideIn(delay: Duration(milliseconds: 70 * i++), child: w);
     return ListView(
@@ -54,24 +57,25 @@ class BerandaTab extends StatelessWidget {
               style: const TextStyle(color: kNavy, fontWeight: FontWeight.w700)),
         )),
         if (s?.isDosen ?? false) ...[
-          step(_WideCard(m: areaDosen, onTap: () => openMenu(context, areaDosen))),
+          step(_WideCard(m: mn.areaDosen, onTap: () => openMenu(context, mn.areaDosen))),
           const SizedBox(height: 16),
         ],
-        step(const _KuliahCard()),
+        step(_KuliahCard(menus: mn)),
         const SizedBox(height: 16),
-        step(const _FavoritCard()),
+        step(_FavoritCard(menus: mn)),
         const SizedBox(height: 16),
-        step(const _SpecialBanner()),
+        step(_SpecialBanner(menus: mn)),
         const SizedBox(height: 16),
-        step(_Carousel(title: '${layanan.children.length} Layanan Akademik', items: layanan.children)),
+        step(_Carousel(title: '${mn.layanan.children.length} Layanan Akademik', items: mn.layanan.children)),
         const SizedBox(height: 16),
-        step(_Carousel(title: 'Arena Ice Breaking', items: arena.children)),
+        step(_Carousel(title: 'Arena Ice Breaking', items: mn.arena.children)),
         const SizedBox(height: 16),
-        step(_Carousel(title: '${works.children.length} Karya Dosen', items: works.children)),
+        step(_Carousel(title: '${mn.works.children.length} Karya Dosen', items: mn.works.children)),
         const SizedBox(height: 16),
-        step(_WideCard(m: bandel, onTap: () => openMenu(context, bandel))),
-        const SizedBox(height: 12),
-        step(_WideCard(m: pakta, onTap: () => openMenu(context, pakta))),
+        step(AdaptiveTiles(gap: 12, children: [
+          _WideCard(m: mn.bandel, onTap: () => openMenu(context, mn.bandel)),
+          _WideCard(m: mn.pakta, onTap: () => openMenu(context, mn.pakta)),
+        ])),
       ],
     );
   }
@@ -79,7 +83,8 @@ class BerandaTab extends StatelessWidget {
 
 /// Kartu utama ala "Rekening": tab Materi / Tugas / Ujian / Nilai / Presensi.
 class _KuliahCard extends StatefulWidget {
-  const _KuliahCard();
+  const _KuliahCard({required this.menus});
+  final MenuStore menus;
   @override
   State<_KuliahCard> createState() => _KuliahCardState();
 }
@@ -87,17 +92,22 @@ class _KuliahCard extends StatefulWidget {
 class _KuliahCardState extends State<_KuliahCard> {
   int _i = 0;
 
-  static final _tabs = <(IconData, String, Color, M)>[
-    (Icons.menu_book_rounded, 'Materi', kBlue, bahanAjar.children.first),
-    (Icons.assignment_rounded, 'Tugas', kCoral, tugas),
-    (Icons.edit_note_rounded, 'Ujian', kPurple, ujian),
-    (Icons.leaderboard_rounded, 'Nilai', kGold, liveScore),
-    (Icons.how_to_reg_rounded, 'Presensi', kMint, presensi),
-  ];
+  List<(IconData, String, Color, M)> get _tabs {
+    final mn = widget.menus;
+    final ba = mn.bahanAjar;
+    return [
+      (Icons.menu_book_rounded, 'Materi', kBlue, ba.children.isEmpty ? ba : ba.children.first),
+      (Icons.assignment_rounded, 'Tugas', kCoral, mn.tugas),
+      (Icons.edit_note_rounded, 'Ujian', kPurple, mn.ujian),
+      (Icons.leaderboard_rounded, 'Nilai', kGold, mn.liveScore),
+      (Icons.how_to_reg_rounded, 'Presensi', kMint, mn.presensi),
+    ];
+  }
 
   @override
   Widget build(BuildContext context) {
-    final t = _tabs[_i];
+    final tabs = _tabs;
+    final t = tabs[_i];
     return Glass(
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -109,7 +119,7 @@ class _KuliahCardState extends State<_KuliahCard> {
         ]),
         const SizedBox(height: 12),
         Row(children: [
-          for (var k = 0; k < _tabs.length; k++)
+          for (var k = 0; k < tabs.length; k++)
             Expanded(
               child: GestureDetector(
                 behavior: HitTestBehavior.opaque,
@@ -118,10 +128,10 @@ class _KuliahCardState extends State<_KuliahCard> {
                   AnimatedScale(
                     scale: _i == k ? 1.15 : 1,
                     duration: const Duration(milliseconds: 250),
-                    child: Icon(_tabs[k].$1, color: _tabs[k].$3, size: 28),
+                    child: Icon(tabs[k].$1, color: tabs[k].$3, size: 28),
                   ),
                   const SizedBox(height: 4),
-                  Text(_tabs[k].$2,
+                  Text(tabs[k].$2,
                       style: TextStyle(
                           fontSize: 12,
                           fontWeight: _i == k ? FontWeight.w900 : FontWeight.w600,
@@ -172,11 +182,11 @@ class _KuliahCardState extends State<_KuliahCard> {
         ),
         const SizedBox(height: 10),
         Pressable(
-          onTap: () => openMenu(context, webMenu),
+          onTap: () => openMenu(context, widget.menus.webMenu),
           child: Container(
-            margin: const EdgeInsets.symmetric(horizontal: -16),
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-            decoration: BoxDecoration(color: kBlue.withValues(alpha: 0.08)),
+            margin: const EdgeInsets.only(bottom: 14),
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+            decoration: BoxDecoration(color: kBlue.withValues(alpha: 0.08), borderRadius: BorderRadius.circular(16)),
             child: const Row(children: [
               Icon(Icons.grid_view_rounded, color: kBlue, size: 20),
               SizedBox(width: 10),
@@ -191,11 +201,13 @@ class _KuliahCardState extends State<_KuliahCard> {
 }
 
 class _FavoritCard extends StatelessWidget {
-  const _FavoritCard();
+  const _FavoritCard({required this.menus});
+  final MenuStore menus;
 
   @override
   Widget build(BuildContext context) {
-    final items = [...favorit, webMenu];
+    final all = menus.webMenu;
+    final items = [...menus.favorit, all];
     return Glass(
       padding: const EdgeInsets.fromLTRB(10, 16, 10, 8),
       child: Column(children: [
@@ -203,8 +215,9 @@ class _FavoritCard extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 6),
           child: _section('Menu Favorit'),
         ),
-        GridView.count(
-          crossAxisCount: 5,
+        LayoutBuilder(
+          builder: (context, c) => GridView.count(
+          crossAxisCount: gridColumns(c.maxWidth, tile: 76, min: 5, max: 10),
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
           childAspectRatio: 0.72,
@@ -213,15 +226,16 @@ class _FavoritCard extends StatelessWidget {
               Pressable(
                 onTap: () => openMenu(context, m),
                 child: Column(children: [
-                  GlassIcon(icon: identical(m, webMenu) ? Icons.apps_rounded : m.icon, color: m.color, size: 52),
+                  GlassIcon(icon: identical(m, all) ? Icons.apps_rounded : m.icon, color: m.color, size: 52),
                   const SizedBox(height: 6),
-                  Text(identical(m, webMenu) ? 'Lihat Semua' : m.title,
+                  Text(identical(m, all) ? 'Lihat Semua' : m.title,
                       textAlign: TextAlign.center,
                       maxLines: 2,
                       style: const TextStyle(fontSize: 11.5, height: 1.15, fontWeight: FontWeight.w700, color: kNavy)),
                 ]),
               ),
           ],
+        ),
         ),
       ]),
     );
@@ -230,7 +244,8 @@ class _FavoritCard extends StatelessWidget {
 
 /// Banner bergeser otomatis ("Spesial Untuk Anda").
 class _SpecialBanner extends StatefulWidget {
-  const _SpecialBanner();
+  const _SpecialBanner({required this.menus});
+  final MenuStore menus;
   @override
   State<_SpecialBanner> createState() => _SpecialBannerState();
 }
@@ -240,19 +255,25 @@ class _SpecialBannerState extends State<_SpecialBanner> {
   Timer? _t;
   int _page = 0;
 
-  static final _banners = <(String, String, List<Color>, M)>[
-    ('Kelas Live kapan & di mana saja', 'Gabung kelas lewat Sony Meet', [kNavy, kBlue], zoom),
-    ('Jagalah pikiranmu, lisanmu, hatimu', 'Pesan Kak Sony untuk generasi Z', [Color(0xFF7C3AED), kBlue], webMenu.children[1]),
-    ('Ujian CAT & Panggung Juara', 'Cek skor live di leaderboard', [Color(0xFFB45309), kGold], liveScore),
-    ('Belajar sambil main', 'Arena Ice Breaking: ARE YOU READY?', [Color(0xFF0F766E), kMint], arena),
-  ];
+  static const _home = M('My Home', sub: 'Profil dosen', icon: Icons.home_rounded, color: kBlue, route: 'profil');
+  static const _count = 4;
+
+  List<(String, String, List<Color>, M)> get _banners {
+    final mn = widget.menus;
+    return [
+      ('Kelas Live kapan & di mana saja', 'Gabung kelas lewat Sony Meet', const [kNavy, kBlue], mn.zoom),
+      ('Jagalah pikiranmu, lisanmu, hatimu', 'Pesan Kak Sony untuk generasi Z', const [Color(0xFF7C3AED), kBlue], _home),
+      ('Ujian CAT & Panggung Juara', 'Cek skor live di leaderboard', const [Color(0xFFB45309), kGold], mn.liveScore),
+      ('Belajar sambil main', 'Arena Ice Breaking: ARE YOU READY?', const [Color(0xFF0F766E), kMint], mn.arena),
+    ];
+  }
 
   @override
   void initState() {
     super.initState();
     _t = Timer.periodic(const Duration(seconds: 5), (_) {
       if (!_pc.hasClients) return;
-      final next = (_page + 1) % _banners.length;
+      final next = (_page + 1) % _count;
       _pc.animateToPage(next, duration: const Duration(milliseconds: 600), curve: Curves.easeInOutCubic);
     });
   }
@@ -266,6 +287,7 @@ class _SpecialBannerState extends State<_SpecialBanner> {
 
   @override
   Widget build(BuildContext context) {
+    final banners = _banners;
     return Glass(
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
       child: Column(children: [
@@ -274,10 +296,10 @@ class _SpecialBannerState extends State<_SpecialBanner> {
           height: 120,
           child: PageView.builder(
             controller: _pc,
-            itemCount: _banners.length,
+            itemCount: banners.length,
             onPageChanged: (p) => setState(() => _page = p),
             itemBuilder: (c, i) {
-              final b = _banners[i];
+              final b = banners[i];
               return Pressable(
                 onTap: () => openMenu(context, b.$4),
                 child: Container(
@@ -314,7 +336,7 @@ class _SpecialBannerState extends State<_SpecialBanner> {
         ),
         const SizedBox(height: 10),
         Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-          for (var i = 0; i < _banners.length; i++)
+          for (var i = 0; i < banners.length; i++)
             AnimatedContainer(
               duration: const Duration(milliseconds: 300),
               margin: const EdgeInsets.symmetric(horizontal: 3),
@@ -472,37 +494,39 @@ class BelajarTab extends StatelessWidget {
   const BelajarTab({super.key, required this.insets});
   final EdgeInsets insets;
 
-  static const _big = [bahanAjar, tugas, ujian, aiCourse, semesterPendek, bimbingan, presensi, zoom];
-
   @override
   Widget build(BuildContext context) {
-    final aktif = bahanAjar.children.first;
+    final mn = MenuStore.instance;
+    final big = mn.belajar;
+    final ba = mn.bahanAjar;
+    final aktif = ba.children.isEmpty ? ba : ba.children.first;
     return ListView(padding: insets, children: [
       FadeSlideIn(child: _section('Belajar')),
-      GridView.count(
-        crossAxisCount: 2,
+      LayoutBuilder(
+        builder: (context, c) => GridView.count(
+        crossAxisCount: gridColumns(c.maxWidth, tile: 190, min: 2, max: 5),
         shrinkWrap: true,
         physics: const NeverScrollableScrollPhysics(),
         mainAxisSpacing: 12,
         crossAxisSpacing: 12,
         childAspectRatio: 1.25,
         children: [
-          for (var i = 0; i < _big.length; i++)
+          for (var i = 0; i < big.length; i++)
             FadeSlideIn(
               delay: Duration(milliseconds: 50 * i),
               child: Pressable(
-                onTap: () => openMenu(context, _big[i]),
+                onTap: () => openMenu(context, big[i]),
                 child: Glass(
                   radius: 24,
                   padding: const EdgeInsets.all(14),
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    GlassIcon(icon: _big[i].icon, color: _big[i].color, size: 44),
+                    GlassIcon(icon: big[i].icon, color: big[i].color, size: 44),
                     const Spacer(),
-                    Text(_big[i].title,
+                    Text(big[i].title,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(fontWeight: FontWeight.w900, color: kNavy, fontSize: 15)),
-                    Text(_big[i].sub,
+                    Text(big[i].sub,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(fontSize: 11.5, color: kMuted, height: 1.2)),
@@ -512,10 +536,10 @@ class BelajarTab extends StatelessWidget {
             ),
         ],
       ),
+      ),
       const SizedBox(height: 20),
-      _section('Materi ${aktif.title}', action: 'Semua', onAction: () => openMenu(context, bahanAjar)),
-      for (final m in aktif.children)
-        Padding(padding: const EdgeInsets.only(bottom: 10), child: MenuTile(m: m)),
+      _section('Materi ${aktif.title}', action: 'Semua', onAction: () => openMenu(context, ba)),
+      AdaptiveTiles(children: [for (final m in aktif.children) MenuTile(m: m)]),
     ]);
   }
 }
@@ -528,6 +552,8 @@ class ArenaTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final mn = MenuStore.instance;
+    final arena = mn.arena;
     return ListView(padding: insets, children: [
       FadeSlideIn(
         child: Container(
@@ -551,16 +577,13 @@ class ArenaTab extends StatelessWidget {
         ),
       ),
       const SizedBox(height: 16),
-      for (var i = 0; i < arena.children.length; i++)
-        FadeSlideIn(
-          delay: Duration(milliseconds: 50 * (i + 1)),
-          child: Padding(padding: const EdgeInsets.only(bottom: 10), child: MenuTile(m: arena.children[i])),
-        ),
+      AdaptiveTiles(children: [
+        for (var i = 0; i < arena.children.length; i++)
+          FadeSlideIn(delay: Duration(milliseconds: 50 * (i + 1)), child: MenuTile(m: arena.children[i])),
+      ]),
       const SizedBox(height: 10),
       _section('Hiburan & Kelas'),
-      const MenuTile(m: bandel),
-      const SizedBox(height: 10),
-      const MenuTile(m: pakta),
+      AdaptiveTiles(children: [MenuTile(m: mn.bandel), MenuTile(m: mn.pakta)]),
     ]);
   }
 }
@@ -571,29 +594,18 @@ class DosenTab extends StatelessWidget {
   const DosenTab({super.key, required this.insets});
   final EdgeInsets insets;
 
-  static const _menu = [
-    M('About Me', sub: 'Keahlian, minat riset & skills', icon: Icons.person_rounded, color: kMint, route: 'about'),
-    M('History', sub: 'Pendidikan & pengalaman', icon: Icons.history_edu_rounded, color: kGold, route: 'history'),
-    works,
-    M('Reflection', sub: 'Kata mahasiswa', icon: Icons.format_quote_rounded, color: kPurple, route: 'reflection'),
-    M('Kontak', sub: 'Email & Instagram', icon: Icons.mail_rounded, color: kCoral, route: 'contact'),
-  ];
-
   @override
   Widget build(BuildContext context) {
     final dosen = Session.instance.student?.isDosen ?? false;
+    final mn = MenuStore.instance;
+    final menu = [if (dosen) mn.areaDosen, ...mn.profilDosen];
     return ListView(padding: insets, children: [
       const FadeSlideIn(child: ProfileCard()),
       const SizedBox(height: 16),
-      if (dosen) ...[
-        const FadeSlideIn(child: MenuTile(m: areaDosen)),
-        const SizedBox(height: 10),
-      ],
-      for (var i = 0; i < _menu.length; i++)
-        FadeSlideIn(
-          delay: Duration(milliseconds: 50 * (i + 1)),
-          child: Padding(padding: const EdgeInsets.only(bottom: 10), child: MenuTile(m: _menu[i])),
-        ),
+      AdaptiveTiles(children: [
+        for (var i = 0; i < menu.length; i++)
+          FadeSlideIn(delay: Duration(milliseconds: 50 * (i + 1)), child: MenuTile(m: menu[i])),
+      ]),
     ]);
   }
 }
