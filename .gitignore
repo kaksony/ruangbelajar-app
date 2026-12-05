@@ -1,0 +1,21 @@
+# Folder platform dibuat otomatis oleh GitHub Actions (flutter create + ci/patch_platform.py)
+/android/
+/ios/
+/build/
+# Kunci APK & kata sandinya TIDAK boleh masuk repo (disimpan di GitHub Secrets)
+/signing/
+*.jks
+*.keystore
+KUNCI-*.txt
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+.idea/
+.vscode/
+*.iml
+.metadata
+# pubspec.lock SENGAJA disimpan di repo: rilis & patch Shorebird harus memakai versi paket yang sama.
+out/
+Payload/
+*.ipa

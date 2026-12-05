@@ -1,0 +1,39 @@
+name: ruangbelajar
+description: "Ruang Belajar Kak Sony — aplikasi akademik mahasiswa (ITB Tuban). Satu kode untuk Android & iPhone/iPad."
+publish_to: 'none'
+# versionName/versionCode ditimpa CI: --build-name=1.0.N --build-number=N (N = nomor run GitHub Actions)
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.4.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  # Sejak Flutter 3.47, widget Material & Cupertino ada di paket terpisah
+  material_ui: ^1.1.0
+  cupertino_ui: any
+  cupertino_icons: ^1.0.8
+  http: any
+  shared_preferences: any
+  # Halaman web akademik (presensi, ujian, upload tugas, game) dibuka DI DALAM aplikasi
+  webview_flutter: ^4.10.0
+  webview_flutter_android: any
+  # Unggah berkas tugas dari halaman web (<input type=file>)
+  file_picker: ^10.3.10
+  # Buka PDF/Docs/Instagram/email di aplikasi bawaan HP
+  url_launcher: any
+  # Pengaturan > Update Firmware: baca versi terpasang, unduh & pasang APK langsung dari aplikasi
+  package_info_plus: any
+  ota_update: any
+  # Pembaruan kecil (patch kode Dart, ukuran KB) tanpa unduh ulang APK — lihat README "Shorebird"
+  shorebird_code_push: ^2.0.7
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: any
+
+flutter:
+  uses-material-design: true
+  # shorebird.yaml ditambahkan ke sini otomatis oleh `shorebird init`.
