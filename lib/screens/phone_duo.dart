@@ -42,6 +42,87 @@ const _tiltX = 3 * math.pi / 180;
 /// Blur gerak maksimum di tengah ayunan (piksel logis).
 const _maxBlur = 4.0;
 
+/// Foto mahasiswa untuk latar banner. Letakkan di hosting (server/banner.jpg → /ruangbelajar/banner.jpg):
+/// mengganti foto cukup mengunggah berkas baru — tanpa build / patch. Bila belum ada / offline → hanya gradasi biru.
+const kBannerPhotoUrl =
+    String.fromEnvironment('BANNER_PHOTO_URL', defaultValue: 'https://dosenmarsono.estate/ruangbelajar/banner.jpg');
+
+/// Seberapa terlihat fotonya (0 = hilang, 1 = penuh). Atur di sini bila terlalu jelas / terlalu pudar.
+const kBannerPhotoOpacity = 0.40;
+
+/// Panggung banner HP lipat, tiga lapis dari belakang ke depan:
+///  1) latar gradasi biru-navy, 2) foto mahasiswa transparan (memudar di tepi atas-bawah), 3) HP lipat.
+/// Tinggi panggung mengikuti ukuran HP lipat (bukan memenuhi layar) → tidak makan tempat.
+class DuoStage extends StatelessWidget {
+  const DuoStage({super.key, required this.items, this.onTap, this.height, this.photoUrl = kBannerPhotoUrl});
+  final List<M> items;
+  final VoidCallback? onTap;
+
+  /// Tinggi panggung; null = mengisi ruang yang diberikan.
+  final double? height;
+  final String photoUrl;
+
+  @override
+  Widget build(BuildContext context) {
+    final radius = BorderRadius.circular(28);
+    final stage = DecoratedBox(
+      decoration: BoxDecoration(
+        borderRadius: radius,
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color(0xFF16233F), Color(0xFF233E7A), Color(0xFF3B6FE0)],
+        ),
+        boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.30), blurRadius: 24, offset: const Offset(0, 12))],
+      ),
+      child: ClipRRect(
+        borderRadius: radius,
+        child: Stack(fit: StackFit.expand, children: [
+          if (photoUrl.isNotEmpty)
+            // Foto transparan; memudar di tepi atas & bawah supaya menyatu dengan latar.
+            ShaderMask(
+              blendMode: BlendMode.dstIn,
+              shaderCallback: (r) => const LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [Colors.transparent, Colors.black, Colors.black, Colors.transparent],
+                stops: [0, 0.22, 0.78, 1],
+              ).createShader(r),
+              child: Opacity(
+                opacity: kBannerPhotoOpacity,
+                child: Image.network(
+                  photoUrl,
+                  fit: BoxFit.cover,
+                  alignment: const Alignment(0, -0.15),
+                  cacheWidth: 900,
+                  gaplessPlayback: true,
+                  // Belum diunggah / offline: tampil gradasi saja (tanpa galat).
+                  errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+                  frameBuilder: (context, child, frame, sync) => AnimatedOpacity(
+                    opacity: frame == null ? 0 : 1,
+                    duration: const Duration(milliseconds: 600),
+                    child: child,
+                  ),
+                ),
+              ),
+            ),
+          // Sedikit gelap di tengah agar HP lipat tetap menonjol di atas foto.
+          DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: RadialGradient(
+                colors: [Colors.black.withValues(alpha: 0.28), Colors.transparent],
+                radius: 0.75,
+              ),
+            ),
+          ),
+          PhoneDuoBanner(items: items, onTap: onTap),
+        ]),
+      ),
+    );
+    return height == null ? stage : SizedBox(height: height, child: stage);
+  }
+}
+
 class PhoneDuoBanner extends StatefulWidget {
   const PhoneDuoBanner({super.key, required this.items, this.onTap});
 

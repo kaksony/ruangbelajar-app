@@ -1,5 +1,6 @@
 // Layar pembuka: logo, ilustrasi promo bergeser, kata mutiara, akses cepat tanpa login, dan tombol Login besar.
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
@@ -90,18 +91,14 @@ class _WelcomePageState extends State<WelcomePage> {
                         // Banner utama: HP lipat buka-tutup dengan animasi logo DOSENMARSONO & halaman web Kak Sony.
                         child: ListenableBuilder(
                           listenable: MenuStore.instance,
-                          builder: (context, _) => Container(
-                            key: const Key('phone-duo'),
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(30),
-                              gradient: const LinearGradient(
-                                begin: Alignment.topLeft,
-                                end: Alignment.bottomRight,
-                                colors: [Color(0xFF16233F), Color(0xFF233E7A), Color(0xFF3B6FE0)],
-                              ),
-                              boxShadow: [BoxShadow(color: kNavy.withValues(alpha: 0.35), blurRadius: 24, offset: const Offset(0, 12))],
+                          // Tinggi panggung secukupnya mengikuti HP lipat (≈ 0,8× lebar), bukan memenuhi seluruh layar.
+                          builder: (context, _) => LayoutBuilder(
+                            builder: (context, c) => DuoStage(
+                              key: const Key('phone-duo'),
+                              height: math.min(c.maxHeight, c.maxWidth * 0.8),
+                              items: MenuStore.instance.webMenu.children,
+                              onTap: _login,
                             ),
-                            child: PhoneDuoBanner(items: MenuStore.instance.webMenu.children, onTap: _login),
                           ),
                         ),
                       ),

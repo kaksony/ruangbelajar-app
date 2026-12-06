@@ -323,21 +323,11 @@ class _SpecialBannerState extends State<_SpecialBanner> {
         Padding(padding: const EdgeInsets.symmetric(horizontal: 2), child: _section('Spesial Untuk Anda')),
         // HP lipat yang membuka-menutup: layar kiri animasi logo DOSENMARSONO, layar kanan halaman web.
         LayoutBuilder(
-          builder: (context, c) => Container(
+          builder: (context, c) => DuoStage(
             key: const Key('phone-duo'),
-            height: math.min(c.maxWidth * 0.82, 380),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(22),
-              gradient: const LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [Color(0xFF16233F), Color(0xFF233E7A), Color(0xFF3B6FE0)],
-              ),
-            ),
-            child: PhoneDuoBanner(
-              items: widget.menus.webMenu.children,
-              onTap: () => openMenu(context, widget.menus.webMenu),
-            ),
+            height: math.min(c.maxWidth * 0.8, 360),
+            items: widget.menus.webMenu.children,
+            onTap: () => openMenu(context, widget.menus.webMenu),
           ),
         ),
         const SizedBox(height: 10),
