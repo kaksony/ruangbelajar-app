@@ -1,14 +1,22 @@
 // Halaman "menu di dalam menu": menampilkan isi sebuah menu, lalu isinya lagi, dan seterusnya.
-import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/foundation.dart' show TargetPlatform, defaultTargetPlatform, kIsWeb;
 import 'package:material_ui/material_ui.dart';
 
 import '../glass.dart';
 import '../layout.dart';
+import '../meet/api.dart' show extractCode;
+import '../meet/join_page.dart';
 import '../menu_data.dart';
 import '../menu_store.dart';
 import '../theme.dart';
 import 'dosen_pages.dart';
 import 'web_page.dart';
+
+/// Tautan Sony Meet (Kelas Live), mis. https://dosenmarsono.estate/sonymeet/?m=KODE.
+bool isSonyMeetUrl(String url) {
+  final u = Uri.tryParse(url);
+  return u != null && u.host == 'dosenmarsono.estate' && u.pathSegments.firstOrNull == 'sonymeet';
+}
 
 /// Membuka sebuah menu sesuai jenisnya: grup → halaman menu, route → halaman native, url → halaman web.
 void openMenu(BuildContext context, M m) {
@@ -30,7 +38,10 @@ void openMenu(BuildContext context, M m) {
       launchExternal(Uri.parse(m.url!));
       return;
     }
-    page = WebPage(title: m.title, url: m.url!);
+    // Kelas Live: di Android native; iPhone/iPad tetap memakai web.
+    final native = defaultTargetPlatform == TargetPlatform.android && isSonyMeetUrl(m.url!);
+    final code = native ? extractCode(m.url!) : '';
+    page = native ? MeetJoinPage(code: code == m.url ? '' : code) : WebPage(title: m.title, url: m.url!);
   } else {
     return;
   }

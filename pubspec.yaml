@@ -30,6 +30,10 @@ dependencies:
   ota_update: any
   # Pembaruan kecil (patch kode Dart, ukuran KB) tanpa unduh ulang APK — lihat README "Shorebird"
   shorebird_code_push: ^2.0.7
+  # Kelas Live native (Sony Meet): video/audio LiveKit
+  livekit_client: ^2.13.2
+  permission_handler: any
+  wakelock_plus: any
 
 dev_dependencies:
   flutter_test:

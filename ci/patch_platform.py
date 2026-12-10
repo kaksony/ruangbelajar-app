@@ -118,6 +118,30 @@ def patch_gradle() -> None:
     print("gradle: OK")
 
 
+def patch_meet() -> None:
+    """Izin & syarat Kelas Live native (Sony Meet). Penanda sendiri, agar folder android lama ikut disesuaikan."""
+    mark = "RUANGBELAJAR-MEET"
+    f = ROOT / "android/app/src/main/AndroidManifest.xml"
+    s = f.read_text(encoding="utf-8")
+    if mark not in s:
+        block = f"    <!-- {mark} -->\n"
+        block += '    <uses-feature android:name="android.hardware.camera" android:required="false" />\n'
+        block += '    <uses-feature android:name="android.hardware.camera.autofocus" android:required="false" />\n'
+        for p in ("CAMERA", "RECORD_AUDIO", "MODIFY_AUDIO_SETTINGS", "CHANGE_NETWORK_STATE",
+                  "BLUETOOTH_CONNECT", "WAKE_LOCK"):
+            block += f'    <uses-permission android:name="android.permission.{p}" />\n'
+        block += '    <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30" />\n'
+        s = s.replace("<application", block + "    <application", 1)
+        f.write_text(s, encoding="utf-8")
+    g = ROOT / "android/app/build.gradle.kts"
+    s = g.read_text(encoding="utf-8")
+    # permission_handler terbaru mensyaratkan compileSdk 37.
+    s2 = re.sub(r"compileSdk\s*=\s*flutter\.compileSdkVersion", "compileSdk = 37", s)
+    if s2 != s:
+        g.write_text(s2, encoding="utf-8")
+    print("kelas live: OK")
+
+
 def patch_ios() -> None:
     f = ROOT / "ios/Runner/Info.plist"
     if not f.exists():
@@ -153,5 +177,6 @@ def patch_ios() -> None:
 if __name__ == "__main__":
     patch_manifest()
     patch_gradle()
+    patch_meet()
     patch_ios()
     print("Semua penyesuaian platform selesai.")
