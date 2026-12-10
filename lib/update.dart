@@ -21,6 +21,12 @@ const String kRepo = 'kaksony/ruangbelajar-app';
 const String kReleaseApi = 'https://api.github.com/repos/$kRepo/releases/latest';
 const String kApk = 'https://github.com/$kRepo/releases/latest/download/RuangBelajar.apk';
 
+/// RuangBelajar.apk berisi mesin 64-bit saja; HP lama (32-bit) memakai berkas terpisah.
+const String kApkHpLama = 'https://github.com/$kRepo/releases/latest/download/RuangBelajar-HP-lama.apk';
+
+/// [versiDart] = Platform.version, mis. `3.x (stable) ... on "android_arm64"`.
+String apkUntuk(String versiDart) => versiDart.contains('"android_arm"') ? kApkHpLama : kApk;
+
 /// APK langsung boleh memasang APK baru sendiri; versi Play Store & iPhone/iPad tidak.
 Future<bool> detectSideload() async {
   if (kIsWeb || !Platform.isAndroid) return false;
@@ -270,7 +276,7 @@ class UpdateController extends ChangeNotifier {
     installError = '';
     notifyListeners();
     try {
-      await for (final e in _installer(kApk)) {
+      await for (final e in _installer(kIsWeb ? kApk : apkUntuk(Platform.version))) {
         stage = e.stage;
         percent = e.percent;
         if (e.stage == InstallStage.error) {
