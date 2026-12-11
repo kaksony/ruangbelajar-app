@@ -106,12 +106,28 @@ class _MeetJoinPageState extends State<MeetJoinPage> {
     ));
   }
 
-  InputDecoration _isian(String label) => InputDecoration(
-        labelText: label,
-        filled: true,
-        fillColor: Colors.white,
-        border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
-      );
+  /// Judul tebal berwarna tepat di atas kolom isian.
+  Widget _kolom(String judul, TextField isian) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Padding(
+          padding: const EdgeInsets.only(left: 4, bottom: 6),
+          child: Text(judul, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: kBlue)),
+        ),
+        isian,
+      ]);
+
+  InputDecoration _isian(String contoh) {
+    OutlineInputBorder garis(double tebal) => OutlineInputBorder(
+          borderRadius: BorderRadius.circular(14),
+          borderSide: BorderSide(color: kBlue, width: tebal),
+        );
+    return InputDecoration(
+      hintText: contoh,
+      filled: true,
+      fillColor: Colors.white,
+      enabledBorder: garis(1.5),
+      focusedBorder: garis(2.5),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -129,15 +145,17 @@ class _MeetJoinPageState extends State<MeetJoinPage> {
                     textAlign: TextAlign.center,
                     style: TextStyle(fontSize: 26, fontWeight: FontWeight.w800, color: kNavy)),
                 const SizedBox(height: 24),
-                TextField(controller: _code, decoration: _isian('Kode rapat atau tautan undangan')),
+                _kolom('Kode rapat atau tautan undangan', TextField(controller: _code, decoration: _isian('Contoh: 7009404162'))),
                 const SizedBox(height: 12),
-                TextField(
-                    controller: _name,
-                    textCapitalization: TextCapitalization.words,
-                    decoration: _isian('Nama Anda (Nama - NIM)')),
+                _kolom(
+                    'Nama Anda (Nama - NIM)',
+                    TextField(
+                        controller: _name,
+                        textCapitalization: TextCapitalization.words,
+                        decoration: _isian('Contoh: Budi - 12345'))),
                 if (_needPass) ...[
                   const SizedBox(height: 12),
-                  TextField(controller: _pass, obscureText: true, decoration: _isian('Kode sandi rapat')),
+                  _kolom('Kode sandi rapat', TextField(controller: _pass, obscureText: true, decoration: _isian('Tanyakan ke dosen'))),
                 ],
                 if (_err != null) ...[
                   const SizedBox(height: 12),
