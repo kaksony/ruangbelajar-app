@@ -12,6 +12,28 @@ import 'package:webview_flutter_android/webview_flutter_android.dart';
 
 import 'slide_host_html.dart';
 
+/// Word/Excel lebih lebar daripada layar HP: kecilkan #doc agar pas selebar layar (min. 45%).
+/// Tombol + / − milik halaman tetap bekerja (mengatur zoom elemen di dalamnya).
+const _kPasLebarJs = r'''
+(function () {
+  var d = document.getElementById('doc'), b = document.getElementById('body');
+  if (!d || !b || window.smPas) return;
+  function pas() {
+    var c = d.firstElementChild; if (!c || d.hidden) return;
+    var z = c.style.zoom; d.style.zoom = 1; c.style.zoom = 1;
+    var lebar = c.scrollWidth;
+    var isi = c.querySelectorAll('table');
+    for (var i = 0; i < isi.length; i++) lebar = Math.max(lebar, isi[i].offsetWidth + 40);
+    c.style.zoom = z;
+    d.style.zoom = Math.max(0.45, Math.min(1, (b.clientWidth - 16) / lebar));
+  }
+  window.smPas = pas;
+  new MutationObserver(function () { setTimeout(pas, 50); }).observe(d, { childList: true });
+  window.addEventListener('resize', function () { setTimeout(pas, 50); });
+  pas();
+})();
+''';
+
 class SlideView extends StatefulWidget {
   const SlideView({
     super.key,
@@ -57,6 +79,7 @@ class SlideViewState extends State<SlideView> {
       ..setBackgroundColor(const Color(0xFF0B0B0D))
       ..setNavigationDelegate(NavigationDelegate(onPageFinished: (_) {
         _ready = true;
+        _run(_kPasLebarJs);
         _push(widget.slide);
       }));
     if (widget.host) {
@@ -110,5 +133,14 @@ class SlideViewState extends State<SlideView> {
   }
 
   @override
-  Widget build(BuildContext context) => WebViewWidget(controller: _c);
+  Widget build(BuildContext context) {
+    final pc = _c.platform;
+    // Android: tanpa hybrid composition, potongan layar tidak tergambar ulang (kotak hitam/putih bergeser).
+    if (pc is AndroidWebViewController) {
+      return WebViewWidget.fromPlatformCreationParams(
+        params: AndroidWebViewWidgetCreationParams(controller: pc, displayWithHybridComposition: true),
+      );
+    }
+    return WebViewWidget(controller: _c);
+  }
 }
