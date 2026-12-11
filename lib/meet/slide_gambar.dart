@@ -120,10 +120,15 @@ class _SlideGambarState extends State<SlideGambar> {
       ..scaleByDouble(k, k, k, 1);
   }
 
-  Widget _tombol(IconData ikon, double d) => IconButton(
-        visualDensity: VisualDensity.compact,
-        icon: Icon(ikon, color: Colors.white, size: 20),
+  // Teks, bukan Icons: ikon baru tidak ikut terkirim lewat patch.
+  Widget _tombol(String tanda, double d) => TextButton(
+        style: TextButton.styleFrom(
+          foregroundColor: Colors.white,
+          minimumSize: const Size(40, 36),
+          padding: EdgeInsets.zero,
+        ),
         onPressed: () => _ubahZoom(d),
+        child: Text(tanda, style: const TextStyle(fontSize: 20)),
       );
 
   Widget _gambar(HalamanGambar h) => AspectRatio(
@@ -181,9 +186,9 @@ class _SlideGambarState extends State<SlideGambar> {
             ),
             if (c.jenis.isNotEmpty && c.jenis != 'docx')
               Text('${c.hal} / ${c.jumlah}', style: const TextStyle(color: Colors.white, fontSize: 13)),
-            _tombol(Icons.remove, -0.5),
-            _tombol(Icons.fit_screen, 0),
-            _tombol(Icons.add, 0.5),
+            _tombol('−', -0.5),
+            _tombol('▣', 0),
+            _tombol('+', 0.5),
           ]),
         ),
         Expanded(
