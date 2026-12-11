@@ -2,6 +2,7 @@
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import 'glass.dart';
 import 'session.dart';
@@ -85,6 +86,8 @@ class _SettingsBody extends StatelessWidget {
       sub = 'Memeriksa pembaruan…';
     } else if (u.failed) {
       sub = 'Belum bisa memeriksa. Periksa koneksi internet lalu coba lagi.';
+    } else if (u.dariToko) {
+      sub = 'Versi terpasang: ${u.installedLabel}. Pembaruan besar lewat Play Store.';
     } else {
       sub = 'Aplikasi sudah versi terbaru${u.installedLabel.isEmpty ? '' : ' (${u.installedLabel})'}.';
     }
@@ -160,6 +163,14 @@ class _SettingsBody extends StatelessWidget {
         const SizedBox(height: 8),
         const Text('Aplikasi akan tertutup. Buka lagi — pembaruan langsung aktif, tanpa unduh ulang aplikasi.',
             style: TextStyle(fontSize: 12, color: kMuted)),
+      ],
+      if (u.dariToko) ...[
+        const SizedBox(height: 12),
+        _BigButton(
+          icon: Icons.download_rounded,
+          label: 'Buka di Play Store',
+          onTap: () => launchUrl(Uri.parse(kPlayStore), mode: LaunchMode.externalApplication),
+        ),
       ],
       if (onLogout != null) ...[
         const SizedBox(height: 12),

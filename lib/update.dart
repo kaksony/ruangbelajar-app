@@ -27,6 +27,9 @@ const String kApkHpLama = 'https://github.com/$kRepo/releases/latest/download/Ru
 /// [versiDart] = Platform.version, mis. `3.x (stable) ... on "android_arm64"`.
 String apkUntuk(String versiDart) => versiDart.contains('"android_arm"') ? kApkHpLama : kApk;
 
+/// Halaman aplikasi di Play Store (untuk yang memasang dari Google Play).
+const String kPlayStore = 'https://play.google.com/store/apps/details?id=estate.dosenmarsono.ruangbelajar';
+
 /// APK langsung boleh memasang APK baru sendiri; versi Play Store & iPhone/iPad tidak.
 Future<bool> detectSideload() async {
   if (kIsWeb || !Platform.isAndroid) return false;
@@ -194,6 +197,9 @@ class UpdateController extends ChangeNotifier {
 
   /// Ada APK baru yang siap dipasang (menyalakan tanda merah). Hanya untuk APK langsung.
   bool get available => sideload && latest != null && latest!.build > installed;
+
+  /// true = dipasang dari Google Play (pembaruan besar lewat toko).
+  bool get dariToko => !kIsWeb && defaultTargetPlatform == TargetPlatform.android && installed > 0 && !sideload;
 
   /// Tanda merah di Pengaturan: APK baru ATAU patch kecil siap diterapkan.
   bool get attention => available || patchReady;
