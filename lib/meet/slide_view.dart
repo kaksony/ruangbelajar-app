@@ -1,5 +1,5 @@
 // Tampilan presentasi FILE (PDF / Word / Excel / PowerPoint) yang dibagikan host dari versi web.
-// Berkas diunduh sekali lalu dirender di HP (bukan video), memakai halaman slideview.html milik server.
+// Berkas diunduh sekali lalu dirender di HP (bukan video). Peserta Android melihatnya sebagai gambar (slide_gambar.dart).
 // Halaman rapat mengirim status slide ke sini (ruang → page) dan halaman yang berpindah seketika (data-packet).
 import 'dart:async';
 import 'dart:convert';
@@ -10,6 +10,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 import 'package:webview_flutter_android/webview_flutter_android.dart';
 
+import 'slide_gambar.dart';
 import 'slide_host_html.dart';
 
 /// Word/Excel lebih lebar daripada layar HP: kecilkan #doc agar pas selebar layar (min. 45%).
@@ -67,6 +68,8 @@ class SlideViewState extends State<SlideView> {
   late final WebViewController _c;
   bool _ready = false;
 
+  /// Peserta Android: WebView hanya bekerja di balik layar, yang ditampilkan gambarnya.
+  SlideGambarController? _gambar;
   @override
   void initState() {
     super.initState();
@@ -79,10 +82,16 @@ class SlideViewState extends State<SlideView> {
       ..setBackgroundColor(const Color(0xFF0B0B0D))
       ..setNavigationDelegate(NavigationDelegate(onPageFinished: (_) {
         _ready = true;
-        _run(_kPasLebarJs);
+        if (_gambar == null) _run(_kPasLebarJs);
         _push(widget.slide);
       }));
-    if (widget.host) {
+    if (!widget.host && _c.platform is AndroidWebViewController) {
+      final g = _gambar = SlideGambarController();
+      _c.addJavaScriptChannel('SmImg', onMessageReceived: (m) {
+        if (mounted) g.terima(m.message);
+      });
+      unawaited(_c.loadHtmlString(kSlideHostHtml.replaceAll('__QS__', frag), baseUrl: '${widget.base}slideview.html'));
+    } else if (widget.host) {
       _c.addJavaScriptChannel('SmHost', onMessageReceived: (m) {
         try {
           final d = jsonDecode(m.message);
@@ -97,6 +106,13 @@ class SlideViewState extends State<SlideView> {
     } else {
       unawaited(_c.loadRequest(Uri.parse('${widget.base}slideview.html#$frag')));
     }
+  }
+
+  @override
+  void dispose() {
+    _gambar?.dispose();
+    unawaited(_c.loadRequest(Uri.parse('about:blank')).catchError((Object _) {}));
+    super.dispose();
   }
 
   /// Pemilih berkas untuk <input type=file> di halaman host.
@@ -134,6 +150,8 @@ class SlideViewState extends State<SlideView> {
 
   @override
   Widget build(BuildContext context) {
+    final g = _gambar;
+    if (g != null) return SlideGambar(c: g);
     final pc = _c.platform;
     // Android: tanpa hybrid composition, potongan layar tidak tergambar ulang (kotak hitam/putih bergeser).
     if (pc is AndroidWebViewController) {

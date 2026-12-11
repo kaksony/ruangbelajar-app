@@ -39,7 +39,8 @@ var A = { room: Q.get('room') || '', pid: Q.get('pid') || '', token: Q.get('toke
 var HOST = Q.get('host') === '1';
 var $ = function (i) { return document.getElementById(i); };
 var ST = { id: '', name: '', kind: '', doc: null, pages: 0, page: 1, z: 1, shown: '', scv: null, rt: 0, task: null, scr: {} };
-function msg(t) { var m = $('msg'); m.textContent = t || ''; m.style.display = t ? 'block' : 'none'; }
+function emit(o) { try { window.SmImg.postMessage(JSON.stringify(o)); } catch (e) {} }
+function msg(t) { var m = $('msg'); m.textContent = t || ''; m.style.display = t ? 'block' : 'none'; if (window.SmImg) emit({ t: 'msg', s: t || '' }); }
 function kindOf(n) {
 var m = /\.([a-z0-9]+)$/i.exec(n || ''); var x = m ? m[1].toLowerCase() : '';
 return x === 'pdf' ? 'pdf' : x === 'docx' ? 'docx' : (x === 'xlsx' || x === 'xlsm') ? 'xlsx' : x === 'pptx' ? 'pptx' : '';
@@ -84,10 +85,109 @@ throw new Error('format tidak didukung');
 }
 function applySc() {
 var b = $('body'); if (ST.scv == null || (ST.kind !== 'docx' && ST.kind !== 'xlsx')) return;
+if (window.SmImg) { emit({ t: 'sc', v: ST.scv }); return; }
 var max = b.scrollHeight - b.clientHeight; if (max > 0) b.scrollTop = ST.scv * max;
+}
+// ---- Mode gambar (HP peserta): WebView tidak ditampilkan; tiap halaman dikirim ke aplikasi sebagai gambar. ----
+function dataUrl(u) {
+return fetch(u).then(function (r) { return r.blob(); }).then(function (b) {
+return new Promise(function (res) { var f = new FileReader(); f.onload = function () { res(f.result); }; f.onerror = function () { res(''); }; f.readAsDataURL(b); });
+}).catch(function () { return ''; });
+}
+async function inline(asal, salin) {
+var ca = asal.querySelectorAll('canvas'), cs = salin.querySelectorAll('canvas');
+for (var i = 0; i < ca.length; i++) {
+var im = document.createElement('img'); im.setAttribute('style', cs[i].getAttribute('style') || '');
+try { im.src = ca[i].toDataURL(); } catch (e) {}
+if (!im.style.width) im.style.width = (ca[i].offsetWidth || ca[i].width) + 'px';
+if (!im.style.height) im.style.height = (ca[i].offsetHeight || ca[i].height) + 'px';
+cs[i].replaceWith(im);
+}
+var el = [salin].concat(Array.prototype.slice.call(salin.querySelectorAll('*')));
+for (var k = 0; k < el.length; k++) {
+var e = el[k], tag = e.localName;
+if (tag === 'img') { var u = e.getAttribute('src'); if (u && u.slice(0, 5) !== 'data:') e.setAttribute('src', await dataUrl(u)); }
+if (tag === 'image') {
+var x = 'http://www.w3.org/1999/xlink', h = e.getAttribute('href') || e.getAttributeNS(x, 'href');
+if (h && h.slice(0, 5) !== 'data:') { e.removeAttributeNS(x, 'href'); e.setAttribute('href', await dataUrl(h)); }
+}
+var st = e.getAttribute('style');
+if (st && st.indexOf('blob:') >= 0) {
+var m = st.match(/blob:[^"')]+/g) || [];
+for (var j = 0; j < m.length; j++) st = st.split(m[j]).join(await dataUrl(m[j]));
+e.setAttribute('style', st);
+}
+}
+}
+function bungkus(node, w) {
+var box = document.createElement('div');
+box.setAttribute('style', 'width:' + w + 'px;background:#fff;color:#111;font-family:system-ui,Roboto,sans-serif');
+document.querySelectorAll('style').forEach(function (s) { box.appendChild(s.cloneNode(true)); });
+box.appendChild(node);
+return new XMLSerializer().serializeToString(box).replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g, '');
+}
+async function raster(xml, w, total, y, h, scale) {
+var cw = Math.round(w * scale), ch = Math.round(h * scale);
+var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + cw + '" height="' + ch + '" viewBox="0 ' + y + ' ' + w + ' ' + h + '"><foreignObject x="0" y="0" width="' + w + '" height="' + total + '">' + xml + '</foreignObject></svg>';
+var im = new Image();
+await new Promise(function (res, rej) { im.onload = res; im.onerror = function () { rej(new Error('gambar gagal dibuat')); }; im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg); });
+var c = document.createElement('canvas'); c.width = cw; c.height = ch;
+var g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, cw, ch); g.drawImage(im, 0, 0, cw, ch);
+return c.toDataURL('image/jpeg', 0.9);
+}
+async function shoot() {
+var tk = ++ST.rt, kind = ST.kind, doc = ST.doc, n = Math.max(1, Math.min(ST.pages || 1, ST.page)), temp = null;
+var mulai = function (count) { emit({ t: 'start', key: tk, kind: kind, n: n, pages: ST.pages, name: ST.name, count: count }); };
+try {
+if (kind === 'pdf') {
+var page = await doc.getPage(n); if (tk !== ST.rt) return;
+var base = page.getViewport({ scale: 1 });
+var vp = page.getViewport({ scale: Math.min(1800 / base.width, 2400 / base.height) });
+var cv = document.createElement('canvas'); cv.width = Math.floor(vp.width); cv.height = Math.floor(vp.height);
+await page.render({ canvasContext: cv.getContext('2d'), viewport: vp, intent: 'print' }).promise; if (tk !== ST.rt) return;
+mulai(1); emit({ t: 'img', key: tk, i: 0, w: cv.width, h: cv.height, src: cv.toDataURL('image/jpeg', 0.9) });
+} else if (kind === 'pptx') {
+var slides = doc.host.querySelectorAll('.pptx-preview-slide-wrapper');
+slides.forEach(function (s, i) { s.style.display = i === n - 1 ? '' : 'none'; s.style.margin = '0'; });
+var sl = slides[n - 1], H = parseFloat(sl.style.height) || 540, cl = sl.cloneNode(true);
+await inline(sl, cl); cl.style.margin = '0'; cl.style.left = '0'; cl.style.top = '0';
+var src = await raster(bungkus(cl, 960), 960, H, 0, H, 2); if (tk !== ST.rt) return;
+mulai(1); emit({ t: 'img', key: tk, i: 0, w: 960, h: H, src: src });
+} else {
+var d = document.createElement('div'), w = 860;
+d.className = 'sv-doc';
+if (kind === 'docx') d.innerHTML = doc.html;
+else {
+var X = window.XLSX, nm = doc.wb.SheetNames[n - 1], ws = doc.wb.Sheets[nm], ref = ws && ws['!ref'];
+if (ref) { var rg = X.utils.decode_range(ref); rg.e.r = Math.min(rg.e.r, 999); rg.e.c = Math.min(rg.e.c, 39); ws = Object.assign({}, ws, { '!ref': X.utils.encode_range(rg) }); }
+d.className = 'sv-doc sv-sheet';
+var t = document.createElement('h4'); t.textContent = nm; d.appendChild(t);
+var isi = document.createElement('div'); isi.innerHTML = ref ? X.utils.sheet_to_html(ws, { header: '', footer: '' }) : '<p>(lembar kosong)</p>'; d.appendChild(isi);
+}
+temp = document.createElement('div'); temp.style.cssText = 'position:fixed;left:-99999px;top:0;width:' + w + 'px';
+d.style.cssText = 'width:' + w + 'px;max-width:none;min-width:0;margin:0;border-radius:0;display:block';
+temp.appendChild(d); document.body.appendChild(temp);
+await Promise.all(Array.prototype.map.call(d.querySelectorAll('img'), function (g) { return g.decode().catch(function () {}); }));
+var lebar = w;
+d.querySelectorAll('table').forEach(function (tb) { lebar = Math.max(lebar, tb.offsetWidth + 40); });
+w = Math.min(3600, Math.ceil(lebar)); temp.style.width = w + 'px'; d.style.width = w + 'px';
+var total = Math.max(1, Math.ceil(d.getBoundingClientRect().height));
+var klon = d.cloneNode(true); await inline(d, klon);
+var xml = bungkus(klon, w), ph = Math.round(w * 1.3), count = Math.min(40, Math.ceil(total / ph)), sc = Math.min(1.5, 2600 / w);
+if (tk !== ST.rt) return;
+mulai(count);
+for (var p = 0; p < count; p++) {
+var g = await raster(xml, w, total, p * ph, Math.min(ph, total - p * ph), sc); if (tk !== ST.rt) return;
+emit({ t: 'img', key: tk, i: p, w: w, h: Math.min(ph, total - p * ph), src: g });
+}
+applySc();
+}
+} catch (e) { if (tk === ST.rt) msg('Gagal menampilkan: ' + ((e && e.message) || e)); }
+finally { if (temp) temp.remove(); }
 }
 async function render() {
 if (!ST.doc) return;
+if (window.SmImg) return shoot();
 var cv = $('cv'), dc = $('doc'), pp = $('ppt'), body = $('body');
 document.body.className = 'm-' + (ST.kind === 'pdf' ? 'pdf' : ST.kind === 'pptx' ? 'ppt' : 'doc');
 cv.hidden = ST.kind !== 'pdf'; dc.hidden = !(ST.kind === 'docx' || ST.kind === 'xlsx'); pp.hidden = ST.kind !== 'pptx';
