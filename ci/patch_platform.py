@@ -98,8 +98,8 @@ def patch_gradle() -> None:
     )
     rel = (
         'signingConfig = signingConfigs.getByName("release")\n'
-        "            isMinifyEnabled = false\n"
-        "            isShrinkResources = false"
+        "            isMinifyEnabled = true\n"
+        "            isShrinkResources = true"
     )
     s, n = re.subn(r'signingConfig\s*=\s*signingConfigs\.getByName\("debug"\)', rel, s, count=1)
     if n != 1:
@@ -142,6 +142,37 @@ def patch_meet() -> None:
     print("kelas live: OK")
 
 
+def patch_r8() -> None:
+    """Aktifkan R8 (syarat Play: obfuscation DEX minimal 25%). Juga memperbaiki folder android/ lama."""
+    g = ROOT / "android/app/build.gradle.kts"
+    s = g.read_text(encoding="utf-8")
+    s = s.replace("isMinifyEnabled = false", "isMinifyEnabled = true")
+    s = s.replace("isShrinkResources = false", "isShrinkResources = true")
+    if '"proguard-rules.pro"' not in s:
+        s, n = re.subn(
+            r"isShrinkResources = true",
+            'isShrinkResources = true\n            proguardFiles(\n'
+            '                getDefaultProguardFile("proguard-android-optimize.txt"),\n'
+            '                "proguard-rules.pro",\n            )',
+            s, count=1)
+        if n != 1:
+            fail("baris isShrinkResources tidak ditemukan (R8)")
+    g.write_text(s, encoding="utf-8")
+    r = ROOT / "android/app/proguard-rules.pro"
+    rules = r.read_text(encoding="utf-8") if r.exists() else ""
+    if "RUANGBELAJAR-R8" not in rules:
+        rules += (
+            "\n# RUANGBELAJAR-R8\n"
+            "# Kelas Live: kelas WebRTC dipanggil dari kode native, jangan diganti nama.\n"
+            "-keep class org.webrtc.** { *; }\n"
+            "-keep class com.cloudwebrtc.webrtc.** { *; }\n"
+            "# Pengaturan > Update Firmware (ota_update)\n"
+            "-keep class sk.fourq.otaupdate.** { *; }\n"
+        )
+        r.write_text(rules, encoding="utf-8")
+    print("R8: OK")
+
+
 def patch_ios() -> None:
     f = ROOT / "ios/Runner/Info.plist"
     if not f.exists():
@@ -178,5 +209,6 @@ if __name__ == "__main__":
     patch_manifest()
     patch_gradle()
     patch_meet()
+    patch_r8()
     patch_ios()
     print("Semua penyesuaian platform selesai.")
