@@ -7,9 +7,44 @@
 import 'dart:math' as math;
 import 'dart:ui' show ImageFilter;
 
+import 'package:flutter/scheduler.dart';
+
 import 'package:material_ui/material_ui.dart';
 
 import 'theme.dart';
+
+/// Memantau kelancaran gambar. Bila HP tersendat terus-menerus, kaca otomatis beralih ke mode ringan:
+/// blur dimatikan (diganti kaca lebih pekat) dan latar berhenti bergerak. Bila lancar, tampilan penuh tetap dipakai.
+class GlassPerf {
+  static final ValueNotifier<bool> lite = ValueNotifier<bool>(false);
+  static bool _jalan = false;
+  static int _n = 0, _lambat = 0, _jendelaBuruk = 0;
+
+  static void mulai() {
+    if (_jalan) return;
+    _jalan = true;
+    SchedulerBinding.instance.addTimingsCallback(_catat);
+  }
+
+  static void _catat(List<FrameTiming> ts) {
+    if (lite.value) return;
+    for (final t in ts) {
+      _n++;
+      if (t.totalSpan.inMilliseconds > 20) _lambat++;
+      if (_n >= 90) {
+        // Jendela buruk = lebih dari 30% frame lambat; 3 jendela beruntun baru dianggap HP berat.
+        _jendelaBuruk = _lambat / _n > 0.3 ? _jendelaBuruk + 1 : 0;
+        _n = 0;
+        _lambat = 0;
+        if (_jendelaBuruk >= 3) {
+          lite.value = true;
+          SchedulerBinding.instance.removeTimingsCallback(_catat);
+          return;
+        }
+      }
+    }
+  }
+}
 
 /// Panel kaca. [blur] = true untuk elemen tetap (header/nav/lembar), false untuk kartu di daftar gulir.
 class Glass extends StatelessWidget {
@@ -35,9 +70,14 @@ class Glass extends StatelessWidget {
   final bool shadow;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => blur
+      ? ValueListenableBuilder<bool>(valueListenable: GlassPerf.lite, builder: (_, lite, __) => _bangun(lite))
+      : _bangun(false);
+
+  Widget _bangun(bool lite) {
     final r = BorderRadius.circular(radius);
     final t = tint ?? Colors.white;
+    final op = lite ? (opacity + 0.15).clamp(0.0, 0.95) : opacity;
     Widget body = DecoratedBox(
       decoration: BoxDecoration(
         borderRadius: r,
@@ -45,8 +85,8 @@ class Glass extends StatelessWidget {
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: [
-            t.withValues(alpha: (opacity + 0.2).clamp(0, 1)),
-            t.withValues(alpha: opacity * 0.55),
+            t.withValues(alpha: (op + 0.2).clamp(0, 1)),
+            t.withValues(alpha: op * 0.55),
           ],
         ),
       ),
@@ -57,8 +97,9 @@ class Glass extends StatelessWidget {
         child: Padding(padding: padding, child: child),
       ),
     );
-    if (blur) {
-      body = BackdropFilter(filter: ImageFilter.blur(sigmaX: sigma, sigmaY: sigma), child: body);
+    if (blur && !lite) {
+      final s = math.min(sigma, 16.0); // 22 terlalu berat di HP menengah; 16 hampir sama terlihatnya
+      body = BackdropFilter(filter: ImageFilter.blur(sigmaX: s, sigmaY: s), child: body);
     }
     return DecoratedBox(
       decoration: BoxDecoration(
@@ -129,16 +170,23 @@ class _LiquidBackgroundState extends State<LiquidBackground> with SingleTickerPr
   void initState() {
     super.initState();
     if (widget.animate) _c.repeat();
+    GlassPerf.lite.addListener(_pantau);
+  }
+
+  void _pantau() {
+    if (GlassPerf.lite.value) _c.stop(); // HP berat: latar diam, hemat daya dan gambar tetap lancar
   }
 
   @override
   void dispose() {
+    GlassPerf.lite.removeListener(_pantau);
     _c.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
+    if (MediaQuery.of(context).disableAnimations && _c.isAnimating) _c.stop();
     final colors = widget.dark
         ? const [Color(0xFF0B1B45), Color(0xFF1C3F99), Color(0xFF3B6FE0)]
         : const [Color(0xFF5B9DFF), Color(0xFFA9CCFF), Color(0xFFEFF5FF)];

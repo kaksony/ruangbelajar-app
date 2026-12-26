@@ -3,6 +3,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
+import 'glass.dart';
 import 'intro/intro_screen.dart';
 import 'menu_store.dart';
 import 'screens/home_shell.dart';
@@ -25,6 +26,7 @@ Future<void> main() async {
   runApp(const RuangBelajarApp());
   UpdateController.instance.check(); // cek update firmware begitu aplikasi dibuka
   NewsController.instance.refresh();
+  Future<void>.delayed(const Duration(seconds: 9), GlassPerf.mulai); // pantau kelancaran setelah intro selesai
   MenuStore.instance.load(); // menu tersimpan dulu, lalu yang terbaru dari web
 }
 
