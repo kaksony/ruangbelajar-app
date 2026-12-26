@@ -173,6 +173,57 @@ def patch_r8() -> None:
     print("R8: OK")
 
 
+def patch_ikon_splash() -> None:
+    """Ikon peluncur (logo liquid glass) + splash sistem gelap tanpa logo (agar tidak ada logo ganda sebelum intro)."""
+    import shutil
+    res = ROOT / "android/app/src/main/res"
+    sumber = ROOT / "ci/ikon"
+    if not sumber.exists():
+        print("ikon: dilewati (ci/ikon tidak ada)")
+        return
+    for d in sumber.glob("mipmap-*"):
+        (res / d.name).mkdir(parents=True, exist_ok=True)
+        for f in d.glob("*.png"):
+            shutil.copy2(f, res / d.name / f.name)
+    warna = (sumber / "warna.txt").read_text().strip() or "#1456D8"
+    (res / "mipmap-anydpi-v26").mkdir(parents=True, exist_ok=True)
+    (res / "mipmap-anydpi-v26/ic_launcher.xml").write_text(
+        '<?xml version="1.0" encoding="utf-8"?>\n'
+        '<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">\n'
+        '    <background android:drawable="@color/ic_launcher_background" />\n'
+        '    <foreground android:drawable="@mipmap/ic_launcher_foreground" />\n'
+        '</adaptive-icon>\n', encoding="utf-8")
+    (res / "values/ic_launcher_background.xml").write_text(
+        '<?xml version="1.0" encoding="utf-8"?>\n<resources>\n'
+        f'    <color name="ic_launcher_background">{warna}</color>\n</resources>\n', encoding="utf-8")
+    # Splash sistem: latar gelap (sama dengan awal intro), tanpa logo.
+    gelap = ('<?xml version="1.0" encoding="utf-8"?>\n'
+             '<layer-list xmlns:android="http://schemas.android.com/apk/res/android">\n'
+             '    <item android:drawable="@color/splash_gelap" />\n</layer-list>\n')
+    for d in ("drawable", "drawable-v21"):
+        (res / d).mkdir(parents=True, exist_ok=True)
+        (res / d / "launch_background.xml").write_text(gelap, encoding="utf-8")
+    (res / "values/splash_warna.xml").write_text(
+        '<?xml version="1.0" encoding="utf-8"?>\n<resources>\n'
+        '    <color name="splash_gelap">#FF050A1F</color>\n</resources>\n', encoding="utf-8")
+    (res / "drawable/splash_transparan.xml").write_text(
+        '<?xml version="1.0" encoding="utf-8"?>\n'
+        '<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">\n'
+        '    <solid android:color="#00000000" />\n    <size android:width="1dp" android:height="1dp" />\n</shape>\n',
+        encoding="utf-8")
+    (res / "values-v31").mkdir(parents=True, exist_ok=True)
+    (res / "values-v31/styles.xml").write_text(
+        '<?xml version="1.0" encoding="utf-8"?>\n<resources>\n'
+        '    <style name="LaunchTheme" parent="@android:style/Theme.Black.NoTitleBar">\n'
+        '        <item name="android:windowBackground">@drawable/launch_background</item>\n'
+        '        <item name="android:windowSplashScreenBackground">@color/splash_gelap</item>\n'
+        '        <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_transparan</item>\n'
+        '    </style>\n'
+        '    <style name="NormalTheme" parent="@android:style/Theme.Black.NoTitleBar">\n'
+        '        <item name="android:windowBackground">?android:colorBackground</item>\n'
+        '    </style>\n</resources>\n', encoding="utf-8")
+    print("ikon + splash: OK")
+
 def patch_ios() -> None:
     f = ROOT / "ios/Runner/Info.plist"
     if not f.exists():
@@ -210,5 +261,6 @@ if __name__ == "__main__":
     patch_gradle()
     patch_meet()
     patch_r8()
+    patch_ikon_splash()
     patch_ios()
     print("Semua penyesuaian platform selesai.")

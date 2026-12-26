@@ -3,6 +3,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
+import 'intro/intro_screen.dart';
 import 'menu_store.dart';
 import 'screens/home_shell.dart';
 import 'screens/welcome_page.dart';
@@ -66,7 +67,7 @@ class _RuangBelajarAppState extends State<RuangBelajarApp> with WidgetsBindingOb
           child: child!,
         );
       },
-      home: const WelcomePage(),
+      home: const IntroGate(home: WelcomePage()),
     );
   }
 }
