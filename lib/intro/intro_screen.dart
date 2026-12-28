@@ -171,7 +171,6 @@ class _IntroScene extends StatelessWidget {
       ..scaleByDouble(skala, skala, 1, 1)
       ..translateByDouble(-star.dx, -star.dy, 0, 1);
     final zoomAwal = _lerp(1.08, 1.0, _s(t, 0, 1.3, Curves.easeOut));
-    final sigmaGerak = 12.0 * _s(t, 3.5, 4.0, Curves.easeIn) * (1 - _s(t, 4.0, 4.2));
 
     // ---- Lapisan ----
     final opSenja = _s(t, 0, 0.5) * (1 - _s(t, 3.95, 4.25));
@@ -199,12 +198,6 @@ class _IntroScene extends StatelessWidget {
         ),
       ),
     );
-    if (sigmaGerak > 0.4) {
-      senja = ImageFiltered(
-        imageFilter: ui.ImageFilter.blur(sigmaX: sigmaGerak, sigmaY: sigmaGerak, tileMode: TileMode.decal),
-        child: senja,
-      );
-    }
 
     return Opacity(
       opacity: opAkhir.clamp(0.0, 1.0),
@@ -258,8 +251,8 @@ class _IntroScene extends StatelessWidget {
           Positioned.fill(
             child: ClipRRect(
               borderRadius: BorderRadius.circular(barH / 2),
-              child: BackdropFilter(
-                filter: ui.ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+              child: ColoredBox(
+                color: const Color(0x14FFFFFF),
                 child: DecoratedBox(
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(barH / 2),
@@ -383,7 +376,6 @@ class _IntroScene extends StatelessWidget {
 
     final ukuranLogo = _lerp(d * 0.66, w * 0.55, _s(t, 5.2, 6.0, Curves.easeOutBack));
     final logoOp = _s(t, 4.1, 4.6);
-    final sigma = 16.0 * (1 - _s(t, 4.2, 5.1, Curves.easeOut));
     final skalaAkhir = 1 + 0.06 * _s(t, 6.0, 6.4);
 
     Widget logo = DecoratedBox(
@@ -392,19 +384,13 @@ class _IntroScene extends StatelessWidget {
         boxShadow: [
           BoxShadow(
             color: const Color(0xFF3D7BFF).withValues(alpha: 0.45 * _s(t, 5.2, 6.0)),
-            blurRadius: 50,
+            blurRadius: 26,
             spreadRadius: 2,
           ),
         ],
       ),
       child: Image.asset(kLogoAsset, width: ukuranLogo, height: ukuranLogo, filterQuality: FilterQuality.medium),
     );
-    if (sigma > 0.3) {
-      logo = ImageFiltered(
-        imageFilter: ui.ImageFilter.blur(sigmaX: sigma, sigmaY: sigma, tileMode: TileMode.decal),
-        child: logo,
-      );
-    }
 
     return Stack(fit: StackFit.expand, children: [
       if (d > 1 && alphaKaca > 0)
@@ -417,10 +403,7 @@ class _IntroScene extends StatelessWidget {
                 width: d,
                 height: d,
                 child: ClipOval(
-                  child: BackdropFilter(
-                    filter: ui.ImageFilter.blur(sigmaX: 14, sigmaY: 14),
-                    child: CustomPaint(painter: _KacaBulatPainter(t)),
-                  ),
+                  child: CustomPaint(painter: _KacaBulatPainter(t)),
                 ),
               ),
             ),
@@ -555,10 +538,7 @@ class _Daun extends StatelessWidget {
   const _Daun();
   @override
   Widget build(BuildContext context) {
-    return ImageFiltered(
-      imageFilter: ui.ImageFilter.blur(sigmaX: 5, sigmaY: 5, tileMode: TileMode.clamp),
-      child: const CustomPaint(painter: _DaunPainter(), size: Size.infinite),
-    );
+    return const CustomPaint(painter: _DaunPainter(), size: Size.infinite);
   }
 }
 

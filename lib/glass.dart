@@ -16,7 +16,7 @@ import 'theme.dart';
 /// Memantau kelancaran gambar. Bila HP tersendat terus-menerus, kaca otomatis beralih ke mode ringan:
 /// blur dimatikan (diganti kaca lebih pekat) dan latar berhenti bergerak. Bila lancar, tampilan penuh tetap dipakai.
 class GlassPerf {
-  static final ValueNotifier<bool> lite = ValueNotifier<bool>(false);
+  static final ValueNotifier<bool> lite = ValueNotifier<bool>(true); // ringan sejak awal: tanpa blur layar penuh
   static bool _jalan = false;
   static int _n = 0, _lambat = 0, _jendelaBuruk = 0;
 
@@ -105,7 +105,7 @@ class Glass extends StatelessWidget {
       decoration: BoxDecoration(
         borderRadius: r,
         boxShadow: shadow
-            ? [BoxShadow(color: kNavy.withValues(alpha: 0.10), blurRadius: 28, offset: const Offset(0, 12))]
+            ? [BoxShadow(color: kNavy.withValues(alpha: 0.10), blurRadius: 16, offset: const Offset(0, 8))]
             : null,
       ),
       child: ClipRRect(borderRadius: r, child: body),
@@ -169,7 +169,7 @@ class _LiquidBackgroundState extends State<LiquidBackground> with SingleTickerPr
   @override
   void initState() {
     super.initState();
-    if (widget.animate) _c.repeat();
+    if (widget.animate && !GlassPerf.lite.value) _c.repeat();
     GlassPerf.lite.addListener(_pantau);
   }
 
